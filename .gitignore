@@ -1,0 +1,36 @@
+# Local family content, exports and recordings
+/web/local/
+/backups/
+/recordings/
+/exports/
+*.zip
+*.m4a
+*.mp4
+*.mov
+*.webm
+*.aac
+*.ogg
+*.wav
+*.mp3
+!/web/audio/ey.mp3
+!/web/audio/guide/*.mp3
+!/web/audio/words/*.mp3
+!/web/audio/openlettersounds/*.wav
+*.heic
+*.jpeg
+*.jpg
+*.png
+!/web/art/worksheet.jpg
+!/web/art/yige-*.png
+!/tests/newLesson.jpg
+# Local credentials and development files
+.env
+.env.*
+*.pem
+*.key
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.log
