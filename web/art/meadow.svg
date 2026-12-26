@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 125" preserveAspectRatio="none">
+ <defs>
+  <g id="blade"><path fill="#9aba63" d="M0 0q-1-17-15-23Q-12-9 0 0"/><path fill="#b7cc73" d="M3-1q0-29 9-28 8 2-9 28M8 0q6-14 17-13Q22-4 8 0"/></g>
+  <g id="daisy"><path fill="none" stroke="#99b765" stroke-width="3" d="M0 1Q2-6-4-27"/><g fill="#ffcf50"><circle cx="-3" cy="-35" r="6"/><circle cx="-11" cy="-29" r="6"/><circle cx="5" cy="-29" r="6"/><circle cx="-8" cy="-22" r="6"/><circle cx="1" cy="-22" r="6"/></g><circle cx="-3" cy="-28" r="4" fill="#fff9da"/></g>
+ </defs>
+ <g opacity=".88">
+  <use href="#blade" transform="translate(20 87) scale(.7)"/><use href="#daisy" transform="translate(22 86) rotate(-16) scale(.93)"/>
+  <use href="#blade" transform="translate(274 92) scale(.66)"/><use href="#blade" transform="translate(294 85) scale(.32)"/>
+  <use href="#daisy" transform="translate(661 30) rotate(12) scale(.72)"/><use href="#blade" transform="translate(655 31) scale(.5)"/>
+  <use href="#blade" transform="translate(900 93) scale(.74)"/>
+ </g>
+</svg>

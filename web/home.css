@@ -1,0 +1,259 @@
+/* A paper landscape, with a separate illustration for narrow screens. */
+body:has(main.home){background:#fffdf4}
+.home.wrap{width:100%;padding-top:0;--forest:#134c45;--round:"Yuanti SC","PingFang SC","Microsoft YaHei",sans-serif;--width:1160px}
+.home .wrap,.top:has(+.home) .bar{max-width:1160px;width:min(91%,1160px)}
+.top:has(+.home){background:#fffefa;border:0;position:relative;z-index:2;box-shadow:0 1px 8px #33604b0a}
+.top:has(+.home) .brand{font-family:"Yuanti SC","PingFang SC",sans-serif;font-weight:900;letter-spacing:.035em;color:#174e4c;-webkit-text-stroke:.65px}
+.top:has(+.home) .camera{border-radius:30px;background:#166d68;box-shadow:0 3px #174e4c}
+.top:has(+.home) nav button{position:relative;font-weight:700}
+.top:has(+.home) nav .selected{color:#166d68;background:transparent}
+.top:has(+.home) nav .selected::after{content:'';position:absolute;left:22%;right:14%;bottom:0;border-radius:50%;height:5px;background:#ffcc4b;transform:rotate(-2deg)}
+.hero{position:relative;isolation:isolate;background:linear-gradient(145deg,#fff1cf,#fffbf1 51%,#f7e5be);max-width:1660px;margin:auto}
+.horizon{min-height:clamp(332px,33.333vw,554px);display:flex;align-items:center;position:relative;z-index:1}
+.copy{width:52%;display:flex;flex-direction:column;align-items:start;padding:30px 0 46px 1.5%;gap:clamp(13px,1.45vw,22px)}
+.tagline{gap:16px;font-size:16px;color:#166d68;font-weight:700}
+.tagline span{gap:6px}
+.pennant{background:#166d68;color:#fff;padding:7px 25px 7px 15px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);transform:rotate(-2deg);letter-spacing:.07em;border-radius:9px 0 0 9px}
+.pennant svg{color:#ffdb67}
+.tagline .series{font-family:Round,"PingFang SC",sans-serif;position:relative;gap:0}
+.series::after{content:'';height:15px;width:2px;border-radius:3px;background:#458e9066;display:inline-block;margin-left:15px}
+.hero h1{font:900 clamp(38px,4.34vw,67px)/1.18 var(--round);color:#174e4c;letter-spacing:.015em;white-space:nowrap;text-shadow:0 .055em #fffef2;position:relative;-webkit-text-stroke:.024em}
+.hero h1 b{font:1000 1.36em/.84 Round,sans-serif;display:inline-block;color:#d8521f;transform:rotate(-6deg);margin:0 -.075em;text-shadow:0 .055em #fffef2;position:relative}
+.hero h1 b::after{content:'';position:absolute;right:0;left:5%;bottom:-.075em;border-bottom:.045em solid #d8521f;border-radius:50%;transform:rotate(3deg)}
+.hero h1.long{font-size:clamp(27px,2.75vw,40px);white-space:normal;overflow-wrap:anywhere;max-width:92%}
+.wordline{display:flex;align-items:center;gap:clamp(6px,.86vw,13px);max-width:100%;min-width:0;margin-top:3px;flex-wrap:wrap}
+.wordline button{font:950 clamp(23px,2.17vw,34px)/1.25 Round,sans-serif;color:#1b4852;min-height:clamp(44px,4.05vw,60px);border:1.5px solid #fffffcfa;box-shadow:0 3px #6ea8ab54,0 5px 10px #42747317;background:#fffcf3;border-radius:15px}
+.wordline .wordTile{gap:0;display:inline-block;padding:0 .52em;transform:rotate(-2deg)}
+.wordTile:nth-child(odd){transform:rotate(2deg)}
+.wordTile em{font-style:normal;color:#cb561b}
+.wordline .playWords,.wordline .moreWords{color:#12685c;aspect-ratio:1;background:#ffffffb8;border-radius:50%;font-size:18px;min-height:0;width:clamp(44px,3.55vw,53px)}
+.wordline .moreWords{background:transparent;border-color:#44847966;border-style:dashed;box-shadow:none;color:#1f585a}
+.wordline.dense .wordTile{font-size:clamp(18px,1.6vw,24px)}
+.wordline.packed .wordTile{font-size:clamp(16px,1.45vw,22px)}
+.wordline button.sounding{background:#fff0b4;box-shadow:0 3px #f5ad41;transform:translateY(-3px)}
+.heroBtns{gap:24px;margin-top:clamp(10px,.82vw,15px)}
+.sun{background:linear-gradient(#ffda5c,#ffb82c);border:3px solid #fff6c2;color:#66360c;box-shadow:0 5px #e68316,0 9px 16px #96631737,inset 0 3px #fff9c06b;font:900 clamp(21px,1.92vw,27px) var(--round);letter-spacing:.06em;-webkit-text-stroke:.45px;min-width:clamp(188px,17.1vw,248px);min-height:clamp(57px,5.1vw,74px);border-radius:50px;gap:12px;position:relative}
+.sun::before{content:'';position:absolute;inset:4px 12% auto auto;width:19%;height:4px;border-radius:50%;background:#fff7c2c4;transform:rotate(3deg)}
+.heroBtns .quiet{font-weight:700;color:#1c5f58;background:#ffffffa3;border:1.5px solid #fffdf6dc;border-radius:30px;gap:8px;padding:0 18px;min-height:47px;font-size:17px}
+.ridge{position:absolute;z-index:0;bottom:-1px;width:100%;height:clamp(26px,3.4vw,56px);left:0;pointer-events:none}
+.bookScene{position:absolute;z-index:0;top:9%;height:80%;left:54%;width:36%;display:grid;place-items:center;pointer-events:none}
+.bookScene img{position:absolute;width:100%;height:100%;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 5px #50420e14)}
+.bookScene::before{content:"";width:69%;position:absolute;height:10%;bottom:-3%;background:radial-gradient(closest-side,#47441645,transparent)}
+/* Woodland path, with one large touch target per stop. */
+.dashboard{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(322px,1fr);grid-template-areas:"trail week" "story week";gap:25px clamp(27px,3.7vw,56px);margin-top:clamp(11px,1.5vw,22px)}
+.trail{grid-area:trail;min-width:0}
+.home h2{font:900 26px/1.3 var(--round);-webkit-text-stroke:.35px;color:var(--forest)}
+.trail .sectionTitle{margin-bottom:6px}
+.home h2 img{width:48px;height:46px;transform:rotate(-7deg)}
+.home .progress{font:800 16px Round,"PingFang SC",sans-serif;color:#46665e}
+.home .progress i{gap:4px}
+.home .star svg{width:23px;height:23px}
+.stagegrid{height:clamp(192px,16.4vw,223px);position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));--stop:clamp(110px,9.9vw,140px)}
+.footpath{position:absolute;left:0;top:4px;width:100%;height:var(--stop);fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#trailDashes{stroke:#e6c888;stroke-width:6px;stroke-dasharray:5 14}
+.footpath .ahead{stroke:#dca752;stroke-width:6px}
+.stage{position:relative;justify-content:flex-start;flex-direction:column;gap:0;padding:19px 4px 0;min-width:0;color:var(--forest)}
+.stage1{padding-top:0}
+.stage0{--ground:#b5e6fc;--rim:#76bee4;--shade:#4693ca;--glow:#dff6ff}
+.stage1{--ground:#ffe69a;--rim:#ffcb54;--shade:#e2a32b;--glow:#fff3c3}
+.stage2{--ground:#ffccc2;--rim:#fc9889;--shade:#db6d59;--glow:#ffe5de}
+.island{position:relative;height:var(--stop);width:calc(var(--stop) * 1.17);display:flex;justify-content:center;align-items:flex-start;max-width:94%;isolation:isolate}
+.island::before,.island::after{content:"";position:absolute;inset:auto 1% 1%;height:40%;border-radius:50%;z-index:-1}
+.island::before{background:var(--rim);transform:translateY(6px);box-shadow:0 3px var(--shade),0 8px 8px #6d45131a}
+.island::after{border:3px solid var(--glow);background:radial-gradient(ellipse 43% 44%,var(--rim),var(--ground) 80%)}
+.island img{width:86%;height:88%;margin-top:-1%;filter:drop-shadow(0 6px 3px #58471d26);transition:transform .27s}
+.stageNo{position:absolute;display:grid;place-items:center;left:-3%;top:16%;width:clamp(31px,2.6vw,39px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid white;background:var(--shade);color:white;font:1000 20px/1 Round,sans-serif;box-shadow:0 3px 5px #61512d2b}
+.won .stageNo{background:#13936f}
+.stageNo svg{stroke-width:3.4px}
+.upNext .island img{animation:hop 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hop{0%,69%,90%,100%{translate:0 0}78%{translate:0 -7px}86%{translate:0 1px}}
+.stage strong{margin-top:18px;font:900 22px/1.3 var(--round);letter-spacing:.035em;-webkit-text-stroke:.3px}
+.stageSub{margin-top:4px;font-weight:550;color:#546b64;font-size:14px}
+.stagegrid::before,.stagegrid::after{content:"";position:absolute;pointer-events:none;top:25%;left:0;width:100%;height:55%;background:url(art/meadow.svg) center/100% 100% no-repeat}
+.stagegrid::after{display:none}
+/* Bound reward journal */
+.weekSection{grid-area:week;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:29px 24px 14px;background:#fffefa;border:1.5px solid #eee3c9;border-radius:26px;box-shadow:0 4px #faf2db,0 6px #e7daba,0 10px 18px #87795a0f;margin:12px 1px 5px}
+.bindings{position:absolute;top:-16px;left:13%;right:13%;display:flex;justify-content:space-between}
+.bindings i{width:13px;height:36px;background:linear-gradient(to right,#167a65 0,#71bc8c 56%,#0b8368);border-radius:10px;border:1.6px solid #23755e;box-shadow:0 3px 0 2px #ebddbc}
+.weekSection .sectionTitle{min-height:34px;margin-bottom:8px}
+.weekSection h2{font-size:23px}
+.weekCount{font-size:14px;color:#596f61;font-weight:600}
+.weekCount b{font:1000 22px/1 Round,sans-serif;color:#0b896a}
+.weekDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-self:stretch;padding:9px 0 18px;border-bottom:2px dashed #efe4cb}
+.weekDays>span{display:grid;gap:6px;justify-items:center}
+.weekDays small{font-weight:600;font-size:14px}
+.weekDays i{font:850 16px/1 Round,"PingFang SC",sans-serif;width:min(100%,36px);aspect-ratio:1;background:#f3f5ed;border-radius:50%;color:#586e62;display:grid;place-items:center}
+.weekDays .today i{background:#daf7df;border:1.7px dashed #20a979;color:var(--deep);font-size:14px;font-weight:750}
+.weekDays .today small{color:var(--green);font-weight:750}
+.weekDays .yes i{color:#ffbc23;background:#fff1bc;border:1.5px solid #ffdc75}
+.weekDays .yes svg{stroke:#ed9715}
+.prize{display:flex;gap:14px;align-items:center;width:100%;text-align:left;justify-content:center;padding:12px 8px;margin:10px 0;background:#fff5d9;border-radius:20px}
+.prizeArt{width:34%;height:clamp(78px,7.4vw,114px);background:radial-gradient(ellipse,#ffe28a 0%,transparent 71%);position:relative;display:grid;place-items:center}
+.prizeArt::after,.prizeArt::before{content:"✦";position:absolute;color:#f4a82c;font-size:21px;left:0;top:2%}.prizeArt::after{left:auto;right:1%;top:57%;font-size:16px}
+.prizeArt img{position:absolute;height:100%;width:94%;transition:transform .25s}
+.prize strong,.prize small{display:block}
+.prize strong{font-size:19px;color:#764219;font-weight:800}
+.prize small{color:#835121;margin-top:5px;font-size:14px}
+.archiveLink{align-self:center;font-size:15px;letter-spacing:.025em}
+/* Bookmark for the last local picture book */
+.storyCard{grid-area:story;display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:22px;min-width:0;padding:14px 25px;background:#def2e4;border:2px solid #c3e5cf;border-radius:24px;box-shadow:0 4px #b9dcc5;overflow:hidden;position:relative;min-height:114px}
+.storyCard::before{position:absolute;content:"";width:240px;height:200%;top:0;left:-58px;border-radius:50%;background:#ceedda}
+.storyCard::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 18% 100% at 100% 150%,#b1ddb577 98%,transparent 100%),radial-gradient(ellipse 25% 100% at 81% 174%,#b1ddb590 98%,transparent 100%)}
+.storyBuddy{width:106px;height:106px;margin:-10px 0 -17px;position:relative}
+.miniCover{flex:none;display:block;width:65px;height:82px;background:#e99e47;border-radius:6px 10px 10px 6px;border:3px solid #fffff6;transform:rotate(-7deg);box-shadow:3px 2px 0 #f3d881,6px 4px #4a966a,6px 7px 8px #16470030;margin:0 13px 0 11px}
+.miniCover img{width:100%;height:100%;object-fit:cover;border-radius:4px 7px 7px 4px}
+.storyName{display:grid;position:relative;gap:3px;flex:1;min-width:0;color:var(--forest);z-index:1}
+.storyName small,.bookMeter{display:flex;align-items:center;font-size:14px;color:#336c5d;gap:6px}
+.storyName strong{font:950 26px/1.3 Round,var(--round);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.emptyBook .storyName strong{font-size:23px}
+.emptyBook .storyName small{font-size:16px}
+.bookMeter{font:750 14px Round,"PingFang SC",sans-serif;gap:12px;white-space:nowrap}
+.bookMeter>i{width:min(41%,168px);height:9px;border-radius:12px;background:#ffffffe0;overflow:hidden}
+.bookMeter i i{background:#37a575;display:block;height:100%;border-radius:inherit}
+.readLink{display:flex;gap:7px;align-items:center;position:relative;z-index:1;flex:none;border-radius:30px;background:#fffef7;color:#116c54;padding:13px 21px;box-shadow:0 3px 0 #a5d5b4;font-size:17px;font-weight:750}
+@media(hover:hover){
+ .wordline button:hover{transform:translateY(-4px) rotate(-2deg);background:#fffbed}
+ .sun:hover{transform:translateY(-3px);filter:brightness(1.04)}
+ .stage:hover .island img{transform:rotate(-5deg) scale(1.09)}
+ .prize:hover img{transform:rotate(5deg) scale(1.05)}
+ .storyCard:hover{transform:translateY(-2px);box-shadow:0 6px #a7d5b7}
+}
+
+.hero h1{font-family:"Yuanti SC","PingFang SC",sans-serif;font-weight:700;-webkit-text-stroke:0}
+.stagegrid::before{background-size:100% 100%}
+@media(min-width:1661px){.hero{border-radius:0 0 50px 50px;overflow:hidden}}
+@media(min-width:951px) and (max-width:1120px){
+ .dashboard{column-gap:25px;grid-template-columns:minmax(0,2fr) minmax(304px,1fr)}
+ .weekSection{padding-inline:17px}.weekDays i{width:min(100%,32px)}.prize{gap:6px}.prize strong{font-size:17px}.prize small{font-size:13px}
+ .home h2{font-size:22px}.stage strong{font-size:20px}.stageSub{font-size:13px}
+ .storyCard{padding-inline:16px;gap:15px}.storyName strong{font-size:22px}.readLink{padding:11px 16px;font-size:16px}
+}
+@media(min-width:951px) and (max-height:960px){
+ .top:has(+.home) .bar{height:clamp(67px,8.3vh,77px)}
+ .dashboard{margin-top:5px;row-gap:14px}
+ .home{padding-bottom:18px}
+ .home h2{font-size:22px}.trail .sectionTitle{min-height:36px;margin-bottom:3px}.home h2 img{width:40px;height:37px}
+ .stagegrid{--stop:clamp(89px,11.7vh,116px);height:calc(var(--stop) + 78px)}
+ .stage{padding-top:13px}.stage1{padding-top:0}.stage strong{font-size:19px;margin-top:14px}
+ .stageSub{margin-top:1px;font-size:13px}.stageNo{width:30px;font-size:18px;left:-7%}
+ .weekSection{padding-top:21px;padding-bottom:7px}
+ .weekSection .sectionTitle{margin-bottom:3px}
+ .weekDays{padding:6px 0 12px}.weekDays>span{gap:4px}
+ .prize{padding:8px;margin:10px 0 2px}.prizeArt{height:clamp(64px,9.5vh,87px)}
+ .storyCard{min-height:90px;padding-block:10px}
+ .storyBuddy{height:86px}.miniCover{width:54px;height:68px}
+ .storyName{gap:0}.storyName strong{font-size:22px}
+ .readLink{font-size:16px;padding:10px 17px}
+}
+@media(min-width:951px) and (max-height:850px){
+ .horizon{min-height:clamp(315px,33.33vw,425px)}
+ .copy{gap:11px}.heroBtns{margin-top:8px}
+}
+@media(min-width:1280px) and (max-height:850px){
+ .hero{max-width:1420px}.hero h1{font-size:55px}
+}
+@media(min-width:701px) and (max-width:950px){
+ .home .wrap,.top:has(+.home) .bar{width:93%}
+ .top:has(+.home) nav .selected::after{left:17%;right:17%;height:4px}
+ .horizon{min-height:38.3vw}
+ .copy{width:51%;padding:23px 0 32px .7%;gap:13px}
+ .hero h1{font-size:4.68vw}.hero h1.long{font-size:3.3vw}
+ .wordline{gap:7px}.wordline button{font-size:2.8vw;min-height:44px;border-radius:12px}
+ .wordline .wordTile{padding:0 .41em}
+ .wordline .playWords,.wordline .moreWords{width:42px;font-size:16px}
+ .wordline svg{width:21px}
+ .heroBtns{gap:16px;margin-top:9px}.heroBtns .quiet{font-size:15px;min-height:44px;padding-inline:15px}
+ .sun{min-height:54px;min-width:168px;font-size:20px;gap:9px}
+ .sun svg{width:19px}
+ .tagline{gap:11px;font-size:14px}.series::after{margin-left:11px}
+ .pennant{padding:6px 18px 6px 11px}
+ .dashboard{grid-template-columns:1fr;grid-template-areas:"trail" "story" "week";gap:24px;margin-top:16px}
+ .stagegrid{--stop:clamp(120px,16vw,150px);height:calc(var(--stop) + 94px)}
+ .home h2{font-size:24px}.stage strong{font-size:22px}
+ .weekSection{display:grid;align-items:center;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);column-gap:24px;padding:25px 24px 18px}
+ .weekSection .sectionTitle{margin:0}
+ .weekDays{align-self:center;border:none;padding:8px 0 0}
+ .prize{grid-area:1 / 2 / 3 / 3;margin:0;gap:11px}
+ .prize strong{font-size:17px}.prize small{font-size:13px}.prizeArt{height:86px}
+ .archiveLink{grid-column:1/-1;margin:12px auto -10px;width:100%;border-radius:0;border-top:2px dashed #eee4d1;padding-top:7px}
+}
+@media(max-width:700px){
+ .home .wrap,.top:has(+.home) .bar{width:92%}
+ .top:has(+.home) nav .selected::after{height:3px;left:28%;right:28%;bottom:-3px}
+ .top:has(+.home) nav button{font-size:13px}
+ .horizon{min-height:65vw}.copy{width:58%;padding:18px 0 29px;gap:2.1vw}
+ .bookScene{left:57%;width:41%;top:11%;height:73%}
+ .bookScene::before{bottom:8%}
+ .hero h1{font-size:6.18vw;line-height:1.3;letter-spacing:0}.hero h1.long{font-size:4.7vw;max-width:90%;line-height:1.18}
+ .tagline{font-size:13px;gap:9px;flex-wrap:wrap}
+ .tagline span{gap:4px}.tagline .series{gap:0}
+ .series::after{margin-left:8px}
+ .tagline svg{width:14px}.pennant{padding:4px 15px 4px 8px;border-radius:6px 0 0 6px}
+ .wordline{gap:1vw;margin-top:0;max-width:99%}
+ .wordline button,.wordline.dense .wordTile,.wordline.packed .wordTile{min-height:clamp(38px,7.6vw,47px);font-size:clamp(16px,3.7vw,23px);border-radius:10px}
+ .wordline .wordTile{padding:0 .34em}
+ .wordline .playWords,.wordline .moreWords{width:clamp(34px,7.6vw,46px);min-height:0;font-size:14px}
+ .wordline svg{width:19px}
+ .heroBtns{gap:11px;margin-top:8px}
+ .sun{min-height:clamp(46px,9vw,57px);min-width:0;padding:0 3.8vw;font-size:clamp(17px,3.8vw,22px);gap:6px;letter-spacing:.01em;border-width:2px;box-shadow:0 4px #e68316,0 6px 12px #96631737}
+ .sun svg{width:17px}
+ .heroBtns .quiet{gap:4px;font-size:14px;min-height:42px;padding:0 10px}
+ .heroBtns .quiet svg{width:16px}
+ .dashboard{grid-template-columns:1fr;grid-template-areas:"trail" "story" "week";gap:18px;margin-top:6px}
+ .home h2{font-size:21px}.home h2 img{height:36px;width:36px}
+ .home .progress{font-size:14px;gap:7px}.home .progress i{gap:2px}.home .star svg{width:18px;height:18px}
+ .stagegrid{--stop:clamp(77px,21vw,113px);height:calc(var(--stop) + 77px)}
+ .stage{padding-top:13px}.stage1{padding-top:0}
+ .stageNo{width:26px;left:-5%;font-size:16px;border-width:2px}
+ .stageNo svg{width:16px;height:16px}
+ .island::after{border-width:2px}.island::before{box-shadow:0 2px var(--shade),0 6px 5px #6d45131c;transform:translateY(4px)}
+ .stage strong{font-size:clamp(16px,3.8vw,20px);margin-top:13px}
+ .stageSub{font-size:clamp(11px,2.6vw,14px);margin-top:3px;letter-spacing:0}
+ .stagegrid::before{display:none}
+ #trailDashes{stroke-width:7;stroke-dasharray:4 15}
+ .storyCard{padding:11px 17px 11px 10px;gap:15px;min-height:88px;border-radius:19px}
+ .storyCard::before{width:158px}
+ .readLink{padding:10px 14px;font-size:15px;gap:4px}.readLink svg{width:16px}
+ .storyName{gap:1px}.storyName strong,.emptyBook .storyName strong{font-size:20px}
+ .emptyBook .storyName small{font-size:14px}.storyName small,.bookMeter{font-size:13px}
+ .bookMeter{gap:6px}.miniCover{width:50px;height:64px;margin:0 8px 0 9px}
+ .storyBuddy{width:76px;height:82px;margin-bottom:-9px}
+ .weekSection{margin-top:10px;border-radius:21px;padding:22px 18px 8px}
+ .bindings{top:-12px}.bindings i{height:27px;width:10px}
+ .weekSection .sectionTitle{margin:0}.weekDays{padding:7px 0 13px}
+ .weekCount{font-size:13px}.weekCount b{font-size:19px}
+ .prize{margin:11px 0 0;padding:6px;gap:13px}
+ .prizeArt{height:65px;width:26%}.prize strong{font-size:17px}.prize small{font-size:13px;margin-top:1px}
+}
+@media(max-width:480px){
+ .horizon{min-height:70vw}.copy{padding:22px 0 32px;gap:12px}
+ .hero h1{font-size:6.28vw}
+ .heroBtns{margin-top:5px;gap:8px}.sun{padding:0 3vw;font-size:17px}
+ .heroBtns .quiet{font-size:13px;padding-inline:9px;min-height:38px}
+ .heroBtns .quiet svg{display:none}
+ .tagline{gap:7px;font-size:12px}.pennant{padding:4px 13px 4px 8px}
+ .tagline:has(.series) .timing svg{display:none}
+ .wordline{gap:4px}.wordline button{font-size:4.1vw;min-height:38px}
+ .wordline .playWords,.wordline .moreWords{width:32px}.wordline .wordTile{padding:0 .24em}
+ .wordline.dense .wordTile,.wordline.packed .wordTile{font-size:15px}
+ .storyCard{gap:10px;padding:11px 10px}
+ .storyName strong{font-size:clamp(17px,4.55vw,21px)}
+ .emptyBook .storyName small{font-size:12px}
+ .storyName small,.bookMeter{font-size:12px}
+ .storyBuddy{width:58px;height:69px}.storyCard::before{width:119px}
+ .readLink{font-size:14px;padding:10px;gap:3px}.readLink svg{width:14px}
+ .miniCover{width:45px;height:60px;margin:0 4px 0 5px}
+}
+@media(max-width:370px){
+ .home h2{font-size:18px}.home .progress{font-size:13px}
+ .copy{width:59%}.heroBtns{gap:6px}.heroBtns .quiet{padding-inline:8px}
+ .tagline:has(.series) .timing{display:none}
+ .sun{font-size:16px;min-height:42px;padding-inline:10px}.sun svg{width:15px}
+ .stageSub{font-size:10px}
+ .stageNo{width:22px;left:-2px}
+ .storyCard{padding-inline:8px;gap:8px}
+ .readLink{font-size:13px;padding:10px 8px}.readLink svg{display:none}
+ .storyName strong{font-size:15px}.emptyBook .storyName small{max-width:10em}
+ .bookMeter>i{display:none}.miniCover{width:39px;height:54px}
+ .weekDays i{font-size:14px}
+}

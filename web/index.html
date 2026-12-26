@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffdf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一格英语">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="referrer" content="no-referrer">
+<title>一格英语 · 一格未来</title>
+<link rel="icon" href="art/yige.svg">
+<link rel="apple-touch-icon" href="art/yige-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<link rel="preload" href="art/book.webp" as="image">
+<link rel="stylesheet" href="family.css">
+</head><body>
+<div id="app"><p style="text-align:center;margin-top:25vh">正在打开一格英语…</p></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="notice" role="status"></div>
+<div id="party" aria-hidden="true"></div>
+<script>if(location.protocol==='file:')document.querySelector('p').textContent='请双击「启动一格英语.command」打开，浏览器需要本地服务才能使用相机和录音。'</script>
+<script src="vendor/fflate.js"></script>
+<script src="vendor/tesseract.min.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

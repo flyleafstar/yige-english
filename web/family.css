@@ -1,0 +1,147 @@
+.coin{display:inline-flex;background:#fff4ce;min-height:42px;border:1.5px solid #f7db8f;border-radius:30px;gap:5px;font-size:14px;color:#805210;padding:0 13px;white-space:nowrap}
+.coin b{font:1000 19px Round}
+.coin svg,.starBank svg{color:#f4a421}
+.coin svg:last-child:not(:first-child){color:#966717}
+.tools .coin span{display:none}
+.rewardLine{display:flex;align-items:center;justify-content:center;gap:12px;color:#965718;font-weight:800;margin-top:10px}
+.goalBanner{min-width:0;display:flex;gap:12px;text-align:left;padding:6px 12px;background:#eaf7ed;border-radius:18px;color:#155542;justify-content:flex-start}
+.goalBanner>span{min-width:0;flex:1;display:block}
+.goalBanner img{width:57px;height:60px;flex:none;border-radius:9px}
+.goalBanner strong,.gift strong{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:17px}
+.goalBanner small,.gift small{display:block;color:#376858;font-size:13px}
+.goalMeter{display:block;background:#cce8d7;height:8px;border-radius:8px;overflow:hidden;margin:5px 0}
+.goalMeter i{display:block;background:#17926f;height:100%;border-radius:inherit}
+.weekSection .prize{padding:8px 4px;margin:9px 0}
+.prize .prizeArt{height:76px}
+.weekSection .weekDays{padding-bottom:12px}
+.weekSection .archiveLink{min-height:38px}
+.rewards{width:min(485px,94vw);color:#173f3a}
+.rewards h2,.keyLesson h2{font-size:23px}
+.rewards .rule,.rewards details{color:#527064;font-size:14px;line-height:1.65;margin:11px 0}
+.rewards summary{cursor:pointer;color:#17654f;font-weight:650;padding:5px 0}
+.starBank,.gift,.parentLinks,.uploadGift{display:flex;align-items:center;gap:14px}
+.starBank{padding:13px;background:#fff5d8;border-radius:18px}
+.starBank img{height:85px;width:26%}
+.starBank strong{color:#7d4814;font-size:23px;display:flex;align-items:center;gap:7px;font-weight:850}
+.starBank small{color:#8a6038;display:block;margin-top:4px}
+.gift{padding:12px 0;border-top:1px solid #e1eade;align-items:center}
+.gift>div{flex:1;min-width:0}
+.gift strong{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.gift img{width:86px;height:86px;object-fit:contain;border-radius:13px;background:#f9f9f4}
+.gift .primary,.gift .soft{padding-inline:15px;min-height:43px}
+.noGift{background:#f2f8f1;border-radius:18px;padding:16px}
+.noGift p{font-size:14px;margin-top:3px}
+.parentLinks{margin:14px 0}
+.parentLinks button{flex:1;padding-inline:7px}
+.familyForm{display:grid;gap:14px;margin-top:8px}
+.familyForm label{font-size:15px;font-weight:650}
+.familyForm input:not([type=file],[type=checkbox]){display:block;width:100%;height:48px;background:#fbfcf8;border:1.5px solid #d5e3d9;color:#20483d;border-radius:13px;padding:0 12px;margin-top:6px;font-size:16px}
+.familyForm input[type=password]{letter-spacing:3px}
+.familyForm input::placeholder{color:#72847d;font-weight:400;letter-spacing:0}
+.familyForm .uploadGift{cursor:pointer;border:1.5px dashed #86b79d;background:#f3f9ef;border-radius:16px;padding:13px;position:relative}
+.uploadGift input{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer}
+.uploadGift img{height:85px;width:86px;border-radius:9px}
+.uploadGift small{display:block;margin-top:3px;font-weight:450}
+.uploadGift svg{display:inline-block;vertical-align:middle}
+.pinGift{display:flex;gap:7px;align-items:center}
+.pinGift input{width:21px;height:21px;accent-color:var(--green)}
+.rewardMsg:not(:empty),.rewardOk{padding:11px 13px;text-align:center;border-radius:14px;margin-top:12px;background:#fff1d8;color:#93511a;font-size:15px}
+.rewardOk{background:#e3f6ed;color:#145b44;font-weight:700}
+.trade{padding:7px 0;border-top:1px dashed #ddd;overflow-wrap:anywhere}
+.remove.textBtn{color:#b33322}
+.rewards .rewardZoom{height:auto;max-height:57dvh;width:100%;object-fit:contain}
+.readerTop .shell{grid-template-columns:171px minmax(0,1fr) 171px}
+.endTools{display:flex;align-items:center;gap:12px}
+.endTools .coin{padding:0 10px;min-height:38px}
+.endTools .coin span{display:none}
+.keystrip{display:flex;align-items:center;gap:13px;background:#fffae9;border-radius:15px;margin:0 0 11px;padding-right:12px;min-width:0}
+.keystrip .soft{flex:none;color:#79501e;background:#ffefbf;min-height:43px;padding-inline:13px;font-size:15px}
+.keystrip span{font:850 17px Round,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#925b28}
+.reading .sentences{max-height:max(229px,calc(100dvh - 590px))}
+.keyLesson{width:min(550px,95vw);text-align:center}
+.keyLesson .round{font-size:26px}
+.keyParts,.keyTiles{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:26px 0}
+.keyParts button{font:1000 min(54px,calc(82vw / var(--size)),calc(490px / var(--size))) Round,sans-serif;min-width:28px;color:#20414b;box-shadow:0 4px #d4e5dc;background:#f2f7f5;padding:0 .18em;border-radius:10px}
+.keyParts .focusKey{color:#c1561a;background:#fff4d7;box-shadow:0 4px #e9c973}
+.keyParts .litKey{background:#ffe286;transform:translateY(-5px)}
+.keyParts .gotKey{box-shadow:0 4px #26a97b;color:var(--deep);background:#dff7e8}
+.keyTiles{margin:14px 0 24px}
+.keyTiles button{background:#fff0c7;color:#795422;padding:6px 14px;font:900 29px Round;min-width:51px;box-shadow:0 4px #e2bf70}
+.keyTiles button:disabled{opacity:.3;cursor:default}
+.keyPrompt{margin-top:25px;color:#17654f;font-size:17px;font-weight:700}
+@media(min-width:951px) and (max-height:960px){
+ .weekSection{padding-block:20px 5px}.weekSection .prizeArt{height:54px}
+ .weekSection .prize{padding-block:4px;margin-block:5px}.weekSection .prize strong{font-size:16px}
+ .weekSection .prize small{margin-top:1px;font-size:13px}
+ .weekSection .weekDays{padding:3px 0 7px}.weekDays i{width:min(100%,32px)}
+ .weekSection .goalBanner{padding-block:5px}.goalBanner img{height:48px;width:52px}
+ .weekSection .archiveLink{min-height:36px}
+}
+@media(min-width:701px) and (max-width:950px){
+ .tools{gap:7px}.bar nav button{min-width:64px;font-size:13px}.bar .brand{font-size:18px}
+ .tools .coin{padding:0 8px;gap:3px}.tools .camera{padding:0 12px;font-size:14px}
+ .weekSection .weekDays{padding:0}
+ .weekSection .prize{margin:0}
+ .weekSection .goalBanner{grid-column:1/-1;justify-content:center;margin-top:12px;padding-inline:24px}
+ .weekSection .goalBanner>span{max-width:68%}
+ .weekSection .archiveLink{margin-top:8px}
+ .keystrip{gap:9px}.keystrip .soft{font-size:14px}
+}
+@media(min-width:701px) and (max-width:780px){
+ .top:has(+.home) .bar,.top .bar{width:97%}.bar .brand{gap:4px}.tools .coin svg{width:19px}.bar nav button{min-width:60px;padding:4px}
+ .bar .primary.camera{gap:4px;padding-inline:9px}
+}
+@media(min-width:701px) and (max-height:820px){
+ .reading .sentences{max-height:max(186px,calc(100dvh - 496px))}
+ .keystrip{margin-bottom:7px}.keystrip .soft{min-height:39px}
+}
+@media(max-width:700px){
+ .readerTop .shell{grid-template-columns:80px minmax(0,1fr) auto}
+ .endTools{gap:7px}.endTools .coin,.tools .coin{font-size:12px;min-height:36px;gap:3px;padding:0 8px}
+ .coin b{font-size:16px}.coin svg{width:18px;height:18px}
+ .readerTop .quiet svg{display:none}
+ .keystrip{margin-bottom:6px;gap:7px}.keystrip .soft{font-size:13px;padding:0 9px;min-height:37px}
+ .keystrip span{font-size:15px}
+ .reading .sentences{max-height:127px}
+ .weekSection .prizeArt{height:62px}.goalBanner img{height:54px}
+ .home .wordline .wordTile{min-height:41px}
+ .tagline .series::after{display:none}
+ .top .tools{gap:6px}
+}
+@media(max-width:480px){
+ .top .bar .brand{font-size:18px;gap:4px}
+ .top .bar .brand img{width:33px;height:46px}
+ .top .bar .camera{font-size:14px;padding-inline:11px;gap:5px}
+ .top .tools .round{width:37px;height:37px}
+ .home .tagline:has(.series) .timing{display:none}
+ .home .copy{width:56%}
+ .rewards section,.keyLesson section{padding-inline:17px}.rewards header{padding-inline:17px}
+ .gift{gap:9px}.gift img{width:71px;height:71px}.gift .soft,.gift .primary{padding-inline:11px}
+ .familyForm input{max-width:100%}
+}
+@media(max-width:375px){
+ .top:has(+.home) .bar,.top .bar{width:95%}
+ .top .bar .brand{font-size:16px}.top .bar .brand img{width:28px}
+ .top .bar .camera{font-size:13px;padding-inline:8px;gap:3px}
+ .top .tools{gap:4px}.tools .coin{padding-inline:5px}
+ .top .tools .round{width:33px;height:34px}
+ .readerTop .shell{grid-template-columns:71px minmax(0,1fr) auto}
+ .readerTop .readerTitle b{font-size:15px}
+ .gift img{width:62px;height:65px}.gift strong{font-size:15px}
+ .rewards .parentLinks{gap:7px}.parentLinks button{font-size:14px;gap:5px}
+}
+
+.srReward{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.zoomGift{background:none;padding:0;cursor:zoom-in}
+.zoomGift img{max-width:100%}
+.goalBanner img,.uploadGift img{object-fit:contain}
+.rewards h2{overflow-wrap:anywhere;min-width:0;line-height:1.28}
+.rewards .rewardZoom{margin:12px 0}
+@media(max-width:370px){
+ .home .copy{width:61%}
+ .home .heroBtns .quiet{padding:0 6px;white-space:nowrap}
+ .home .wordline{gap:3px}
+ .home .wordline .wordTile{padding-inline:.18em}
+ .home .wordline .playWords{width:30px}
+ .goalBanner small{font-size:12px}
+}
