@@ -14,11 +14,16 @@
 *.mp3
 !/web/audio/ey.mp3
 !/web/audio/guide/*.mp3
+!/web/audio/voices/*/*.mp3
+!/web/audio/coach/*.mp3
 !/web/audio/words/*.mp3
+!/web/audio/camp/*.mp3
 !/web/audio/openlettersounds/*.wav
 *.heic
 *.jpeg
 *.jpg
+!/web/audio/stories/*/*.mp3
+!/web/audio/stories/*/*.jpg
 *.png
 !/web/art/worksheet.jpg
 !/web/art/yige-*.png

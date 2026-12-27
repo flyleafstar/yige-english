@@ -40,7 +40,7 @@ function hub(note=''){
  screen('我的星星',`
  <div class="starBank"><img src="art/sticker8.webp" alt=""><div><strong>${star} ${n} 颗可用</strong><small>累计 ${get().starIds.length} 颗 · 已兑换 ${get().starIds.length-n} 颗</small></div></div>
  ${note?'<p class="rewardOk">'+text(note)+'</p>':''}
- <p class="rule">闯过一关、拼完一轮绘本关键词、首次录齐一页，每个任务都能得到 1 颗星。</p>
+ <p class="rule">周计划每站首次完成得 1 颗星，重复练习不加星。自由练习时，闯过一关、拼完一轮关键词或首次录齐一页各得 1 颗星。</p>
  ${f.gifts.length?f.gifts.map((g,i)=>`<div class="gift">${giftPic(g,i)}<div><strong>${text(g.name)}</strong>${meter(g,n)}</div>
  ${button('redeem-'+i,n>=g.cost?'兑换':g.cost+' 星',n>=g.cost?'primary':'soft',n<g.cost)}</div>`).join(''):
  '<div class="noGift"><b>想用星星换什么？</b><p>请家长设置奖品，可以上传图片。</p></div>'}
@@ -251,6 +251,7 @@ export function initFamily(read,write,redraw){
 }
 export function protect(act,fn){
  if(lock)return true;
+ if(act==='cloud'){pendingAction=fn;stop();ask('permit');return true}
  if(!active()||!['wordAudio','saveAudio','export','download','wav','deleteBook','erase','deleteClip','deleteCourse','import','tools','leave'].includes(act))return false;
  pendingAction=fn;stop();ask('permit');return true;
 }

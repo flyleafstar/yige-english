@@ -1,3 +1,5 @@
+import {attribution} from './stories.js';
+import {storyFor} from './story-data.js';
 import {defaults,dateKey} from './lessons.js';
 
 let db;
@@ -45,7 +47,10 @@ export async function save(state,add=[],remove=[]){
     for(const id of remove)store.delete('clip:'+id);
     store.put(next,'state');
   };
-  tx.oncomplete=()=>resolve(next);
+  tx.oncomplete=()=>{
+   resolve(next);
+   window.dispatchEvent(new CustomEvent('yige:write',{detail:next.rev}));
+  };
   tx.onabort=()=>reject(new Error(conflict?'另一个页面更新了档案，请刷新后继续。':'未能保存，请检查设备剩余空间。'));
  });
 }
@@ -54,8 +59,9 @@ export function download(blob,name){
  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000);
 }
 export const fileName=r=>r.day+'_'+r.word+'_'+r.id.slice(0,8)+'.'+r.ext;
-export async function backup(state,name){
- const files={'lili.json':fflate.strToU8(JSON.stringify({format:'lili-1',books:state.books||[],lessons:state.lessons,runs:state.runs,recordings:state.recordings},null,2))};
+export async function makePack(state,privateCopy=false){
+ const files={'lili.json':fflate.strToU8(JSON.stringify({format:'lili-1',...(privateCopy?{vault:familySnapshot(state)}:{}),paths:state.paths||[],books:state.books||[],lessons:state.lessons,runs:state.runs,recordings:state.recordings},null,2))};
+ if(state.books?.some(storyFor))files['Storybooks-Credits.txt']=fflate.strToU8(attribution);
  for(const r of state.recordings){
    const b=await clip(r.id);
    if(!b)throw Error('找不到 '+r.word+' 的录音，备份未完成。');
@@ -70,7 +76,10 @@ export async function backup(state,name){
   }
  }
  const zip=fflate.zipSync(files,{level:0});
- download(new Blob([zip],{type:'application/zip'}),name||'一格英语_成长档案_'+dateKey()+'.zip');
+ return new Blob([zip],{type:'application/zip'});
+}
+export async function backup(state,name){
+ download(await makePack(state),name||'一格英语_成长档案_'+dateKey()+'.zip');
 }
 const idOk=s=>typeof s==='string'&&/^[a-z0-9-]{1,50}$/.test(s);
 const word=s=>typeof s==='string'&&/^[a-z]{2,12}$/.test(s);
@@ -88,8 +97,9 @@ export async function inspectBackup(file){
    return /^books\/[a-z0-9-]{1,50}\.(jpg|mp3|m4a|webm|wav|ogg)$/.test(f.name)||/^(lili\.json|\d{4}-\d\d-\d\d\/[a-z\d_-]+\.(m4a|webm|wav|ogg))$/.test(f.name);
   }});
   data=JSON.parse(fflate.strFromU8(files['lili.json']));
-  data.books??=[];
+  data.books??=[];data.paths??=[];
   if(!Array.isArray(data.books)||!data.books.every(checkBook))throw Error();
+  if(!Array.isArray(data.paths)||data.paths.length>data.books.length||new Set(data.paths.map(p=>p.id)).size!==data.paths.length||!data.paths.every(p=>validPath(p,data.books)))throw Error();
   const refs=new Set(data.recordings.map(r=>r.id));
   for(const b of data.books)for(const [id,ext] of assets(b)){
    if(refs.has(id)||!files[fileFor(id,ext)]?.length)throw Error();
@@ -107,7 +117,8 @@ export function merge(state,{data,files}){
  const records=fresh(state.recordings,data.recordings);
  const books=fresh(state.books||[],data.books);
  const latest=(a,b)=>b.time-a.time;
- const next={...state,books:[...books,...(state.books||[])],lessons:[...state.lessons,...lessons],runs:[...runs,...state.runs].sort(latest),recordings:[...records,...state.recordings].sort(latest)};
+ const paths=[...(state.paths||[]),...data.paths.filter(p=>books.some(b=>b.id===p.id))];
+ const next={...state,paths,books:[...books,...(state.books||[])],lessons:[...state.lessons,...lessons],runs:[...runs,...state.runs].sort(latest),recordings:[...records,...state.recordings].sort(latest)};
  const adds=records.map(r=>[r.id,new Blob([files[r.day+'/'+fileName(r)]],{type:'audio/'+(r.ext==='m4a'?'mp4':r.ext)})]);
  for(const b of books)for(const [id,ext] of assets(b))adds.push([id,new Blob([files[fileFor(id,ext)]],{type:mediaType(ext)})]);
  const used=new Set([...state.recordings.map(r=>r.id),...(state.books||[]).flatMap(b=>assets(b).map(a=>a[0]))]);
@@ -122,20 +133,111 @@ export const recordedCount=b=>bookLines(b).filter(l=>l.take).length;
 export const storyDays=s=>[...new Set((s.books||[]).flatMap(b=>b.completed||[]))];
 export function assets(book){
  return book.pages.flatMap(p=>[[p.img,'jpg'],...p.lines.flatMap(l=>[
-  ...(l.model?[[l.model,'mp3']]:[]),...(l.take?[[l.take.id,l.take.ext]]:[])
+  ...(l.model?[[l.model,'mp3']]:[]),...(l.take?[[l.take.id,l.take.ext]]:[]),...(l.first?[[l.first.id,l.first.ext]]:[])
  ])]);
 }
+function validPath(p,books){
+ const book=books.find(b=>b.id===p.id);
+ if(!book||!day(p.start))return false;
+ const len=bookLines(book).length;
+ const validWords=r=>Array.isArray(r.words)&&r.words.length>0&&r.words.length<=250&&r.words.every(word)&&new Set(r.words).size===r.words.length&&
+  [r.missed,r.assisted].every(a=>Array.isArray(a)&&a.length<=r.words.length&&a.every(w=>r.words.includes(w)));
+ return Array.isArray(p.parts)&&p.parts.length===3&&p.parts.every(a=>Array.isArray(a)&&a.length>0&&a.length<=len&&a.every(i=>Number.isInteger(i)&&i>=0&&i<len))&&
+  Array.isArray(p.log)&&p.log.every(r=>day(r.day)&&([2,3,5,6].includes(r.k)?r.words===undefined&&r.missed===undefined&&r.assisted===undefined:[0,1,4,7].includes(r.k)&&validWords(r)))&&
+  Array.isArray(p.drafts)&&p.drafts.length<=4&&p.drafts.every(r=>[0,1,4,7].includes(r.k)&&validWords(r)&&Number.isInteger(r.i)&&r.i>=0&&r.i<r.words.length);
+}
+const validAudio=t=>idOk(t.id)&&Number.isSafeInteger(t.time)&&['wav','m4a','webm','ogg'].includes(t.ext)&&Number.isFinite(t.duration)&&t.duration>0&&t.duration<65;
 function checkBook(b){
  return b&&idOk(b.id)&&typeof b.title==='string'&&b.title.length<=100&&Array.isArray(b.completed)&&b.completed.every(day)&&
   Number.isSafeInteger(b.at)&&Array.isArray(b.pages)&&b.pages.length>0&&b.pages.length<=40&&b.pages.every(p=>
    idOk(p.img)&&Array.isArray(p.lines)&&p.lines.length>0&&p.lines.length<=100&&p.lines.every(l=>
     typeof l.text==='string'&&l.text.length>0&&l.text.length<=500&&Array.isArray(l.boxes)&&l.boxes.every(r=>Array.isArray(r)&&r.length===4&&r.every(v=>Number.isFinite(v)&&v>=0&&v<=1))&&
-    (!l.model||idOk(l.model))&&(!l.take||(idOk(l.take.id)&&Number.isSafeInteger(l.take.time)&&['wav','m4a','webm','ogg'].includes(l.take.ext)&&Number.isFinite(l.take.duration)&&l.take.duration>0&&l.take.duration<65))));
+    (!l.model||idOk(l.model))&&(!l.take||validAudio(l.take))&&(!l.first||l.take&&validAudio(l.first))));
 }
 export function fileFor(id,ext){return 'books/'+id+'.'+ext}
 export function mediaType(ext){
  return ({jpg:'image/jpeg',mp3:'audio/mpeg',wav:'audio/wav',webm:'audio/webm',m4a:'audio/mp4',ogg:'audio/ogg'})[ext];
 }
-export async function exportBook(b){
- return backup({books:[b],lessons:[],runs:[],recordings:[]},'一格英语_绘本_'+b.title.replace(/[^\u4e00-\u9fff\w -]/g,'_')+'.zip');
+export async function exportBook(b,paths=[]){
+ return backup({books:[b],paths:paths.filter(p=>p.id===b.id),lessons:[],runs:[],recordings:[]},'一格英语_绘本_'+b.title.replace(/[^\u4e00-\u9fff\w -]/g,'_')+'.zip');
+}
+// Confidential settings are intentionally outside both the portable and the
+// encrypted formats. An automatic backup key may encrypt but cannot decrypt.
+export function readAuto(){return read('vault:auto')}
+export function writeAuto(value,expected){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data');
+  const r=s.get('vault:auto');
+  r.onsuccess=()=>{
+   if(expected&&r.result?.id!==expected)return;
+   if(value)s.put(value,'vault:auto');else s.delete('vault:auto');
+  };
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(Error('无法保存自动存档设置。'));
+ });
+}
+function familySnapshot(state){
+ return {version:4,created:Date.now(),starIds:state.starIds,current:state.current,
+  gifts:state.family?.gifts||[],history:state.family?.history||[],guide:state.guide};
+}
+export function restorePlan(state,{data,files}){
+ const v=data.vault;
+ const gift=g=>g&&idOk(g.id)&&typeof g.name==='string'&&g.name.length<=128&&Number.isInteger(g.cost)&&g.cost>=1&&g.cost<=9999;
+ if(!v||v.version!==4||!Number.isSafeInteger(v.created)||!Array.isArray(v.starIds)||!v.starIds.every(k=>typeof k==='string'&&k.length<200)||
+    !Array.isArray(v.gifts)||!v.gifts.every(g=>gift(g)&&(!g.photo||typeof g.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(g.photo)))||
+    !Array.isArray(v.history)||!v.history.every(g=>gift(g)&&Number.isSafeInteger(g.time))||
+    v.history.reduce((n,g)=>n+g.cost,0)>new Set(v.starIds).size)throw Error('家庭存档格式不完整。');
+ const fresh=(items,prior)=>{
+  const ids=new Set(prior.map(t=>t.id));
+  return items.filter(t=>!ids.has(t.id)&&ids.add(t.id));
+ };
+ const records=fresh(data.recordings,state.recordings);
+ const adds=records.map(t=>[t.id,new Blob([files[t.day+'/'+fileName(t)]],{type:mediaType(t.ext)})]);
+ const used=new Set([...state.recordings.map(r=>r.id),...(state.books||[]).flatMap(b=>assets(b).map(a=>a[0]))]);
+ for(const {id} of records){
+  if(used.has(id))throw Error('录音编号冲突，请在新设备恢复。');
+  used.add(id);
+ }
+ const books=[],paths=[],existing=state.books||[],bookIds=new Set(existing.map(b=>b.id));
+ let copies=0;
+ for(const book of data.books){
+  const prior=existing.find(b=>b.id===book.id);
+  const path=data.paths.find(p=>p.id===book.id);
+  const sid=v.created+'-'+book.id;
+  if(existing.some(b=>b.vaultCopy===sid)||prior&&JSON.stringify(prior)===JSON.stringify(book)&&
+   JSON.stringify(state.paths?.find(p=>p.id===book.id))===JSON.stringify(path))continue;
+  const next=structuredClone(book);
+  if(bookIds.has(book.id)){
+   copies++;
+   next.id=crypto.randomUUID();next.vaultCopy=sid;
+   next.title=book.title.slice(0,80)+' · 存档副本';
+  }
+  bookIds.add(next.id);
+  const move=(id,ext)=>{
+   const target=used.has(id)?crypto.randomUUID():id;
+   used.add(target);adds.push([target,new Blob([files[fileFor(id,ext)]],{type:mediaType(ext)})]);
+   return target;
+  };
+  for(const p of next.pages){
+   p.img=move(p.img,'jpg');
+   for(const l of p.lines){
+    if(l.model)l.model=move(l.model,'mp3');
+    for(const kind of ['take','first'])if(l[kind])l[kind].id=move(l[kind].id,l[kind].ext);
+   }
+  }
+  books.push(next);
+  if(path)paths.push({...path,id:next.id});
+ }
+ const lessons=fresh(data.lessons,[...state.lessons,...defaults]),runs=fresh(data.runs,state.runs);
+ const next={...state,books:[...books,...existing],paths:[...paths,...state.paths||[]],
+   recordings:[...records,...state.recordings].sort((a,b)=>b.time-a.time),
+   runs:[...runs,...state.runs].sort((a,b)=>b.time-a.time),lessons:[...lessons,...state.lessons]};
+ const empty=!state.starIds.length&&!state.family?.history?.length&&!state.family?.gifts?.length&&!existing.length&&!state.runs.length&&!state.lessons.length&&!state.recordings.length;
+ if(empty){
+  next.starIds=[...new Set(v.starIds)];
+  next.family={...state.family,gifts:v.gifts.map(({id,name,cost,photo})=>({id,name,cost,photo:photo||''})),history:v.history.map(({id,name,cost,time})=>({id,name,cost,time}))};
+  next.guide=v.guide!==false;
+  if(idOk(v.current))next.current=v.current;
+ }
+ return {next,adds,empty,copies,count:books.length,clips:records.length+books.reduce((n,b)=>n+recordedCount(b),0),date:v.created,lessons:lessons.length,runs:runs.length};
 }

@@ -1,0 +1,39 @@
+.vaultBanner{display:flex;align-items:center;gap:17px;background:linear-gradient(115deg,#e3f4ff,#eaf8f2);padding:20px 24px;border-radius:22px;margin:20px 0;color:#193f50}
+.vaultBanner i{background:#ffffffb8;color:#277fa6;padding:12px;border-radius:18px}
+.vaultBanner strong{font-size:19px}
+.vaultBanner div{flex:1}
+.vaultBanner small,.vault small{display:block;color:#526e79}
+.vaultBanner .primary,.vault .primary{background:#14758a;box-shadow:0 3px #095966;color:white}
+dialog.vault{padding:0;width:min(92vw,500px);max-height:88dvh;border:0;border-radius:26px;color:#1d3e48;background:#fff;overscroll-behavior:contain;box-shadow:0 16px 56px #112f4240}
+.vault::backdrop{background:#0c304766;backdrop-filter:blur(4px)}
+.vault header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;padding:20px 23px;background:linear-gradient(110deg,#e1f5ff,#ecf9f4);color:#155e72}
+.vault header div{flex:1}
+.vault header h2{font-size:21px;margin-top:2px}
+.vault header button{font-size:25px;width:42px;height:42px;background:#ffffffba}
+.vault section{display:grid;gap:15px;padding:24px}
+.vault p{font-size:14px;color:#546976;line-height:1.65}
+.vault .vaultInfo{padding:16px;background:#eff7f9;border-radius:16px}
+.vaultInfo b{display:block;margin-bottom:4px}
+.vault section button{font-size:16px;min-height:48px;padding:9px 12px}
+.vault .soft{background:#ecf5f7;color:#176479;box-shadow:none}
+.vaultTools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vault section h3{font-size:17px;margin-top:8px}
+.vaultRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #e4eff1;font-variant-numeric:tabular-nums;font-size:15px}
+.vault .vaultRow button{font-size:14px;flex:none;min-height:44px}
+.vault section label{font-size:15px;display:block;font-weight:650}
+.vault input[type=password]{display:block;width:100%;font-size:16px;line-height:1.35;padding:13px 14px;border-radius:14px;border:1.5px solid #c2d8df;margin-top:6px;font-weight:450}
+.vault label.vaultOption{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+.vaultOption input{height:21px;width:21px;margin:3px;accent-color:#14758a;flex:none}
+.vaultOption small{margin-top:4px}
+.vault .vaultNotice,.vault .vaultMessage{font-size:15px;background:#ecf9f1;color:#0b7257;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.vault .vaultMessage{color:#914406;background:#ffefdc}
+.vault .vaultMessage:empty{display:none}
+@media(max-width:520px){
+ .vaultBanner{flex-wrap:wrap;padding:18px;gap:12px}
+ .vaultBanner i{padding:9px}
+ .vaultBanner .primary{width:100%}
+ .vault section,.vault header{padding:18px}
+ .vault section button{font-size:15px;padding:8px}
+ .vault header h2{font-size:19px}
+ .vault .vaultRow{font-size:14px}
+}

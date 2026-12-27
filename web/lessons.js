@@ -34,7 +34,14 @@ export function focus(words){
   if(words.length&&words.every(hasLongA))return '长元音 a';
   return words.length && words.every(simple)?'短元音混合练习':'我的拼读课';
 }
+const spellings=new Map(Object.entries({
+ singing:'s i ng i ng',clapping:'c l a pp i ng',waving:'w a v i ng',listening:'l i s t e n i ng',
+ stretching:'s t r e tch i ng',read:'r ea d',water:'w a t er',birds:'b ir d s',happy:'h a pp y',
+ slowly:'s l ow l y',short:'sh or t',fork:'f or k',low:'l ow',tall:'t a ll',busy:'b u s y',
+ crocodile:'c r o c o d i l e',myself:'m y s e l f'
+}));
 export function units(w){
+ if(spellings.has(w))return spellings.get(w).split(' ');
  if(simple(w))return [...w];
  // A grapheme may contain two letters. Do not guess the sound of a new word.
  const keys=Object.keys(blends).filter(k=>blends[k].includes(w));

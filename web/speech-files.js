@@ -1,0 +1,62 @@
+export const files={
+ "en-00.bin": [
+  10485760,
+  "a623a84734c6d6d80f5abbfc5678cb0f9f2c2545464eaa4ec39d13a104d188fd"
+ ],
+ "en-01.bin": [
+  10485760,
+  "10a48a5d861e65d8a913ad67fcb6f02bfcdff01c94efa14be2f73e7b72b31d5c"
+ ],
+ "en-02.bin": [
+  10485760,
+  "90bf732c31f739e7635cccd492b8d6400aa1799be2d5e23065a62730e527fd7b"
+ ],
+ "en-03.bin": [
+  10485760,
+  "2d51afccbbec34472b95b6a275e826207bbf7c70e16c70b4bfae4cf1042076e1"
+ ],
+ "en-04.bin": [
+  10485760,
+  "2e07ef2c6dfd69a02dea1b200e57ef6ac36d1bc23e2374a1ab9b1f60bb554a04"
+ ],
+ "en-05.bin": [
+  10485760,
+  "b56ca4468a9666fcc213720da0196c23c6c8a07bb3ad598a96c87e8ef2bc8f3e"
+ ],
+ "en-06.bin": [
+  10485760,
+  "ab41ee182beb15e33315c48361647cf0be11a3d4f680496a517fcdf6dc331cb2"
+ ],
+ "en-07.bin": [
+  10485760,
+  "09c1894dcd7042f08ee7b03912af436de7c55bf548dd902e44eab9ea87cca047"
+ ],
+ "en-08.bin": [
+  10485760,
+  "2e6f7c7a1722a5e1e574d1333487c911a3e6808d2964db1b104659578db04295"
+ ],
+ "en-09.bin": [
+  10485760,
+  "3f7d3e182a250c076ae3937bff001bcf571f514267925d7394d0f213b4179c90"
+ ],
+ "en-10.bin": [
+  10485760,
+  "58a20b20499fb13bde15e70a10d985efe64878a0aa98f6410e5c084fd5c33ba2"
+ ],
+ "en-11.bin": [
+  6578608,
+  "22da3badd9d5eb7ad305d2023af9ef852c91c55fd7189b0e7ea462e99b1b602e"
+ ],
+ "ort-wasm-simd-threaded.wasm": [
+  12361745,
+  "be0e129949062ad50290ef94683fac8be5bb6156f709e030b7a5f1661a2f6c17"
+ ],
+ "ort.js": [
+  72812,
+  "9f716d6e3c4280dcced6f0fcb9814c1d7630de83d8177880a2ef445fe48ca913"
+ ],
+ "words.gz": [
+  795214,
+  "a053669d6cd2f1e73d81fb8d0de016184faadee280d7f2b7eee977a561ede63e"
+ ]
+};

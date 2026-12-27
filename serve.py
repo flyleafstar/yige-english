@@ -1,12 +1,25 @@
-"""Serve the local demo. No upload or data endpoints."""
+"""Serve the family app on loopback and accept only sealed archives."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import urlopen
-import subprocess, argparse
+import subprocess, argparse, os, vault
 
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = dict(SimpleHTTPRequestHandler.extensions_map, **{'.webmanifest':'application/manifest+json','.js':'text/javascript', '.wasm':'application/wasm', '.woff2':'font/woff2', '.webp':'image/webp'})
+    def do_POST(self):
+        if self.path.startswith('/_vault/'):
+            return vault.handle(self)
+        self.send_error(404)
+    def do_GET(self):
+        if self.path == '/local/voice/narrators.json' and not Path(self.translate_path(self.path)).is_file():
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', '2')
+            self.end_headers()
+            self.wfile.write(b'[]')
+            return
+        super().do_GET()
     def log_message(self, format, *args):
         pass
     def list_directory(self, path):
@@ -24,6 +37,8 @@ if __name__=='__main__':
     parser.add_argument('--open',action='store_true')
     parser.add_argument('--port',type=int,default=18732)
     opts=parser.parse_args()
+    if os.getenv('YIGE_CLOUD_ORIGIN') and (Path(__file__).resolve().parent/'web/local').exists():
+        parser.error('Cloud deployments must use a clean build without web/local.')
     url='http://127.0.0.1:%s/' % opts.port
     try:
         server=ThreadingHTTPServer(('127.0.0.1',opts.port),partial(Handler,directory=str(Path(__file__).resolve().parent/'web')))

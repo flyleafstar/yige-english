@@ -1,0 +1,40 @@
+.coachTag{background:#e1f4ef;color:#0a705b;padding:0 13px;min-height:42px;font-size:15px;white-space:nowrap;border:1px solid #c7e6db;gap:6px}
+.voiceStrip .coachTag{min-height:37px;padding:0 11px;font-size:14px}
+.voiceStrip{gap:6px}
+.topCoach{border-radius:20px}
+.coach{width:min(560px,94vw)}
+.coach h2,.coachBtns,.coachSteps,.coachIntro,.coachPulse{display:flex;align-items:center;gap:10px}
+.coach header h2{font-size:20px;color:var(--deep)}.coach header .round{font-size:25px}
+.coach section{text-align:center}
+.coachBody h3{margin:12px auto 8px;font-size:23px}
+.coachBody p{font-size:16px;color:#526e6a;line-height:1.75}
+.coachPic{width:112px;height:100px;object-fit:contain}
+.coachIntro{padding:16px 20px;margin:6px auto 23px;border-radius:21px;background:#fdf1d6;text-align:left;gap:18px}
+.coachIntro h3{margin:0 0 6px;font-size:20px}
+.coachIntro p{font-size:15px}
+.coachBtns{justify-content:center;flex-wrap:wrap;margin:18px 0}
+.coachBtns button{min-height:49px;padding:0 17px;font-size:16px;font-weight:700}
+.coachBtns .readMic{background:#ef714e;box-shadow:0 3px 0 #cf5136;color:white}
+.coachBtns .readMic.live{background:#c74038}
+.coach section small{display:block;line-height:1.7}
+.coach section .textBtn{margin-top:10px}
+.coachLine,.coachWord{font:900 clamp(22px,3vw,29px)/1.46 Round,sans-serif;overflow-wrap:anywhere;color:#1b4741}
+.coachLine{background:#eff9f4;padding:15px 19px;border-radius:17px;margin:16px 0}
+.coachWord{font-size:clamp(50px,7vw,72px);letter-spacing:.035em;margin:8px auto}
+.coach mark{border-radius:.28em;color:#93440d;background:#ffdf8c;padding:.01em .08em}
+.coachWord mark{color:#08775e;box-shadow:inset 0 -.21em #f9d471;background:#fff1cc}
+.coachSteps{margin:8px 0 18px;color:#76877f;font-size:14px;font-weight:650;gap:6px}
+.coachSteps span{flex:1;background:#f1f4ee;border-radius:13px;padding:7px 0}
+.coachSteps .lit{background:#16816a;color:white}
+.coach .practiceLabel{color:#966026;font-size:13px;background:#fff3de;width:fit-content;margin:0 auto 10px;border-radius:12px;padding:3px 10px}
+.coachMsg:not(:empty){color:#0f7360;margin-top:12px;padding:9px;background:#ecf8f3;border-radius:14px}
+.coachPulse{justify-content:center;height:51px;gap:6px;margin:10px 0 15px}
+.coachPulse i{width:7px;height:36px;background:#209b78;border-radius:9px;animation:coachBeat .64s alternate infinite}
+.coachPulse i:nth-child(2n){animation-delay:-.35s}.coachPulse i:nth-child(3){animation-delay:-.19s;height:46px}
+@keyframes coachBeat{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@media(max-width:1060px){.bar .topCoach{font-size:0;padding:0;width:42px;gap:0}}
+@media(min-width:701px) and (max-width:900px){.tools .camera{font-size:0!important;gap:0;padding:0!important;min-width:42px}.bar{gap:5px}.tools{gap:6px}}
+@media(max-width:720px){.coachIntro{padding:12px;gap:10px}.coachIntro h3{font-size:18px}.coachIntro p{font-size:14px}.coachIntro .coachPic{width:75px;height:75px}.coachBody h3{font-size:20px}.coachBtns button{padding-inline:12px;font-size:15px}.coachBtns{gap:9px}.coachSteps{font-size:13px}.voiceStrip #meaning:empty{flex-basis:0}.listenRow{flex-wrap:wrap;justify-content:center}}
+@media(max-width:490px){.bar .tools .camera{font-size:0;gap:0;width:41px;min-width:41px;padding:0}.bar .topCoach{width:39px;min-height:39px}}
+@media(max-width:370px){.bar .tools{gap:3px}.bar .tools .round,.bar .tools .topCoach,.bar .tools .camera{min-width:34px;width:34px}.coachIntro img{display:none}.coachLine{font-size:21px}.voiceStrip{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.coachPulse i{animation:none}}

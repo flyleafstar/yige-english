@@ -1,4 +1,10 @@
+import {vaultPanel,vaultBanner,startAuto} from './vault.js';
+import {coach,enabled as coachOn} from './coach.js';
+import {library,credits,chooseStory,snippet,shortcut,challenge} from './library.js';
+import {studio} from './voice-panel.js';
 import {initFamily,badge as familyBadge,goalBanner,goTo,protect} from './rewards.js';
+import {selectedBook,stations,stationData,pathFor,dateFor,snapshot,nextStep,planDays} from './journey.js';
+import {keywords} from './keywords.js';
 import {exportAudio} from './audio-export.js';
 import {collect,plan} from './plan.js';
 import {defaults,simple,focus,units,hasLongA,blendable,isTarget,tokens,shuffle,options,dateKey,week,stickers,stages} from './lessons.js';
@@ -17,11 +23,12 @@ const soundBtn=(word,cls='listenBtn')=>btn('hear',icon('volume-2',23),cls,word,'
 const uid=()=>crypto.randomUUID();
 const dateLabel=d=>d.replace(/^(\d+)-(\d+)-(\d+)$/,(_,y,m,x)=>`${y} 年 ${+m} 月 ${+x} 日`);
 const timeLabel=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
-let state,view='home',noticeTimer,writing=false,game,editor,stream,pending,filterWord='';
+const pageArgs=new URL(location.href).searchParams;
+let state,view=pageArgs.has('library')?'books':pageArgs.has('cloud')?'archive':'home',noticeTimer,writing=false,game,editor,stream,pending,filterWord='';
 const courses=()=>[...state.lessons,...defaults];
 const lesson=()=>courses().find(l=>l.id===state.current)||defaults[0];
 const complete=r=>r.counts.every(n=>n===r.words.length);
-const days=()=>[...new Set([...state.runs.filter(complete).map(r=>r.day),...db.storyDays(state)])].sort();
+const days=()=>[...new Set([...state.runs.filter(complete).map(r=>r.day),...db.storyDays(state),...planDays(state),...state.starIds.filter(id=>id.startsWith('fun:')).map(id=>id.slice(-10))])].sort();
 const earned=r=>r?r.counts.filter(n=>n===r.words.length).length:0;
 const currentRun=(l=lesson())=>state.runs.find(r=>r.course===l.id&&r.day===dateKey());
 const cue=n=>state.guide?guide(n):null;
@@ -65,18 +72,27 @@ function header(){
  return `<div class="top"><div class="wrap bar">
   ${btn('nav','<img src="art/yige.svg" alt="" draggable="false" title="一格未来">一格英语','brand','home')}
   <nav>${nav.map(([v,i,s])=>btn('nav',icon(i,21)+s,view===v?'selected':'',v)).join('')}</nav>
-  <div class="tools">${familyBadge(state)}${btn('voice',icon(state.guide?'volume-2':'volume-x',22),'round','','中文引导音已'+(state.guide?'开启':'关闭'))}
+  <div class="tools">${familyBadge(state)}${btn('coach',icon('audio-lines',19)+'陪读','coachTag topCoach','','AI 陪读老师')}${btn('studio',icon(state.guide?'volume-2':'volume-x',22),'round','','声音设置与试听')}
   ${btn('create',icon('camera',21)+'拍照建课','primary camera')}</div>
  </div></div>`;
 }
 function navigate(page='home'){
  stop();endRecording(true);game=null;$('#party').replaceChildren();
  if(modal.open)close();
+ const u=new URL(location.href);
+ u.searchParams.delete('coach');u.searchParams.delete('cloud');
+ if(page==='books')u.searchParams.set('library','');else u.searchParams.delete('library');
+ history.replaceState(null,'',u);
  view=page;filterWord='';$('#notice').classList.remove('show');
  draw();window.scrollTo(0,0);
 }
 function draw(){
- app.innerHTML=header()+`<main class="wrap page ${view}">${view==='books'?books():view==='archive'?archive():home()}</main>`;
+ app.innerHTML=header()+`<main class="wrap page ${view}">${view==='books'?books():view==='archive'?archive():home()+shortcut()}</main>`;
+ if(view==='books'){
+  credits();
+  const selected=$('.storyRow button[aria-pressed=true]'),row=selected.parentElement;
+  row.scrollLeft=selected.offsetLeft-(row.clientWidth-selected.clientWidth)/2;
+ }
  if(view==='home')loadCover($('[data-cover]'));
 }
 const stars=n=>[0,1,2].map(i=>`<span class="star ${i<n?'lit':''}">${icon('star',21,true)}</span>`).join('');
@@ -87,21 +103,86 @@ function courseHeading(l){
  const series=parts?`<span class="series">第 ${parts[2]} / ${parts[3]} 课</span>`:'';
  return {title,series,long:!match&&name.length>7};
 }
-function wordTiles(l){
+function wordTiles(l,story=false){
  const rule=focus(l.words);
  const example=w=>units(w).map(g=>{
-  const target=rule==='长元音 a'?isTarget(w,g):rule.endsWith(' '+g);
+  const target=(story&&hasLongA(w)||rule==='长元音 a')?isTarget(w,g):rule.endsWith(' '+g);
   return target?'<em>'+g+'</em>':g;
  }).join('');
- const words=l.words.slice(0,4);
+ const words=l.words.slice(0,story?5:4);
  const length=words.join('').length;
  return `<div class="wordline ${length>17?'dense':''} ${length>25?'packed':''}">
-  ${btn('preview',icon('volume-2',24),'playWords','','播放本课单词')}
+  ${btn(story?'routeVoice':'preview',icon('volume-2',24),'playWords','','播放本课单词')}
   ${words.map(w=>btn('hear',example(w),'wordTile',w,'听 '+w)).join('')}
-  ${l.words.length>4?btn('nav','+'+(l.words.length-4),'moreWords','books','查看课程中的全部单词'):''}
+  ${!story&&l.words.length>4?btn('nav','+'+(l.words.length-4),'moreWords','books','查看课程中的全部单词'):''}
  </div>`;
 }
+let forceWords=false;
+try{forceWords=sessionStorage.getItem('lili.homeMode')==='words'}catch{}
+function setMode(words){
+ forceWords=words;
+ try{sessionStorage.setItem('lili.homeMode',words?'words':'plan')}catch{}
+}
+function goStation(book,k){
+ setMode(false);
+ goTo('./reader.html?id='+encodeURIComponent(book.id)+'&step='+k);
+}
+function routeHome(book){
+ const path=pathFor(state,book),stats=snapshot(path);
+ const next=nextStep(path),k=next<0?6:next,task=stationData(book,path,k);
+ const today=stats.days.includes(dateKey()),due=dateFor(path,k);
+ const caption=next<0?'七站完成':today&&due>dateKey()?'下一任务':today?'继续挑战':'今日任务';
+ const cta=next<0?'听我的书':today&&due>dateKey()?'提前练习':task.start;
+ const title=next<0?'故事读完啦':task.title;
+ const tokenLabel=task.words.length?task.words.length+' 个词':(task.left.length||task.indices.length)+' 句';
+ const preview=task.words.length&&k!==4?wordTiles({words:task.words},true):
+ `<div class="routeSubtitle">${btn('routeVoice',icon('volume-2',22),'round','','听任务提示')}<span>${k===4?'听一听，把单词补完整':task.left.length?'先听示范，再录下自己的声音':'跟着声音，让书页自己翻动'}</span></div>`;
+ return `<section class="hero routeHero"><div class="horizon wrap"><div class="copy">
+  <div class="tagline"><span class="pennant">${icon('flag',17,true)} ${caption}</span><span class="series">第 ${k+1} / 7 站</span><span class="timing">${icon('clock-3',17)} 约 ${task.mins} 分钟</span></div>
+  <h1 class="${title.length>=7?'routeLong':''}">${title.replace(/(\d+)/,'<b>$1</b>')}</h1>
+  <div class="routeBookLabel"><strong>${esc(book.title)}</strong><i>·</i>${tokenLabel}</div>
+  ${preview}
+  <div class="heroBtns">${btn('trip',icon('play',22,true)+cta,'sun',k)}${btn('mode',icon('shuffle',17)+'单词闯关','quiet','words')}</div>
+ </div></div><div aria-hidden="true" class="bookScene">${art('book')}</div>
+ <svg class="ridge" aria-hidden="true" viewBox="0 0 1440 50" preserveAspectRatio="none"><path fill="#fffdf4" d="M0 15Q90 42 226 27T480 26T775 28T1090 25T1310 24T1440 14V51H0Z"/></svg></section>
+ <div class="wrap dashboard routeGrid"><section class="trail">
+ <div class="sectionTitle"><h2>${art('sticker6')}七天绘本计划</h2>${btn('report','家长报告'+icon('chevron-right',17),'textBtn',book.id)}</div>
+ <div class="routeStops">${stations.map(([name,short,artwork],i)=>{
+  const ok=stats.completed.includes(i),active=i===next,d=dateFor(path,i);
+  const label=ok?'已完成':active?'下一站':d<dateKey()?'可补练':Number(d.slice(5,7))+'/'+Number(d.slice(8));
+  return `<button class="stopCard ${active?'current':''} ${ok?'passed':''}" ${action('trip',i)} aria-label="第 ${i+1} 站 ${name} ${label}">
+   <span>${art(artwork)}<i>${ok?icon('check',14):i+1}</i></span><strong>${short}</strong><small>${label}</small></button>`;
+ }).join('')}</div>
+ <div class="routeFoot"><span><b>${stats.completed.length} / 7</b> 站</span><progress max="7" value="${stats.completed.length}"></progress>
+ <span>${next<0?'全程完成，点一站再练':today?'今天已打卡，明天见！':'每天一站，也可以自由选'}</span></div>
+ </section>${checkin()}${readingCard()}</div>`;
+}
+function report(book){
+ const plan=pathFor(state,book),s=snapshot(plan),next=nextStep(plan);
+ const count=db.recordedCount(book),total=db.bookLines(book).length;
+ const lines=db.bookLines(book),comparable=lines.map((l,i)=>l.first?i:-1).filter(i=>i>=0);
+ const metric=(name,n)=>`<span><strong>${n}</strong>${name}</span>`;
+ const last=plan.log.at(-1);
+ const summary=!keywords(book).length?'绘本中没有适合拼读的词。打开绘本，在管理里核对英文句子。':!last?'从第一站开始，按拼读、听音和跟读的顺序练习。':s.trouble.length?
+ '下次先听这几个词，再试着拼一遍。':'最近完成了「'+(stations[last.k]?.[0]||'错词再练')+'」。'+(next<0?'一起听孩子读完整个故事吧。':'下一站练习「'+stationData(book,plan,next).title+'」。');
+ showModal('家长报告',`<h3>${esc(book.title)}</h3>
+ <p class="planNote">${plan.start.replaceAll('-','.')} 起 · 这本绘本的练习记录</p>
+ <div class="routeStats">${metric('完成任务',s.completed.length+' / 7')}${metric('计划打卡',s.days.length+' 天')}${metric('已录句子',count+' / '+total)}${metric('首次选对',s.attempts?s.right+' / '+s.attempts:'待练习')}</div>
+ <p class="planNote">首次选对只统计听音和补音块两站首轮的第一选择，使用提示的题不算独立答对。录音不评发音分数。</p>
+ <div class="routeTip"><b>${s.trouble.length?'再练一练':'陪练建议'}</b><p>${summary}</p>
+ ${s.trouble.length?`<div>${s.trouble.map(w=>btn('hear',icon('volume-2',16)+w,'outline',w)).join('')}</div>${btn('revisit','再练这组词'+icon('arrow-right',17),'primary full',book.id)}`:''}</div>
+ ${comparable.length?`<details class="routeLog comparisons"><summary>听听前后变化 · ${comparable.length} 句</summary>
+ ${comparable.map(i=>btn('compareStory',icon('headphones',17)+'第 '+(i+1)+' 句 · '+esc(lines[i].text),'textBtn',book.id+':'+i)).join('')}</details>`:''}
+ <details class="routeLog"><summary>七站完成记录</summary>${stations.map(([name],i)=>{
+  const events=plan.log.filter(l=>l.k===i);
+  return `<div><span>${i+1} · ${name}</span><b>${events.length?events.at(-1).day.slice(5).replace('-','/')+' 完成':'待练习'}</b></div>`;
+ }).join('')}</details>
+ <div class="actions">${count?btn('hearBook',icon('headphones',19)+'听已录 '+count+' 句','primary',book.id):''}${btn('resumeStory','打开绘本','outline',book.id)}</div>`,'planReport');
+}
 function home(){
+ const activeBook=selectedBook(state),hasPlan=activeBook&&keywords(activeBook).length;
+ if(hasPlan&&!forceWords)return routeHome(activeBook);
+
  const l=lesson(),r=currentRun(),n=earned(r),progress=r?.counts.some(Boolean),all=n===3;
  const {title,series,long}=courseHeading(l);
  const next=r&&!all?r.counts.findIndex(c=>c<l.words.length):0;
@@ -112,7 +193,7 @@ function home(){
     <h1 class="${long?'long':''}">${title}</h1>
     ${wordTiles(l)}
     <div class="heroBtns">${btn('start',icon(all?'rotate-ccw':'play',23,!all)+(all?'再玩一次':progress?'继续闯关':'开始闯关'),'sun')}
-    ${btn('nav',icon('shuffle',18)+'换一课','quiet','books')}</div>
+    ${!activeBook&&!state.lessons.length&&!state.runs.length?btn('camp',icon('tent-tree',19)+'试读绘本','quiet'):hasPlan?btn('mode',icon('route',19)+'绘本计划','quiet','plan'):btn('nav',icon('shuffle',18)+'换一课','quiet','books')}</div>
    </div>
   </div>
   <div aria-hidden="true" class="bookScene">${art('book')}</div>
@@ -147,16 +228,14 @@ function checkin(){
   <div class="sectionTitle"><h2>${icon('calendar-check',24)}本周打卡</h2><span class="weekCount">已打卡 <b>${count}</b> 天</span></div>
   <div class="weekDays">${dates.map((d,i)=>`<span class="${d===dateKey()?'today':''} ${done.includes(d)?'yes':''}" aria-label="${d} ${done.includes(d)?'已打卡':'未打卡'}"><small>${'一二三四五六日'[i]}</small><i>${done.includes(d)?icon('star',20,true):d===dateKey()?'今':+d.slice(-2)}</i></span>`).join('')}</div>
   <button class="prize" ${action('nav','archive')}><span class="prizeArt">${today?art('sticker'+badge):art('chest')}</span>
-   <span><strong>${today?'今天打卡成功！':'今日贴纸宝箱'}</strong><small>${today?'收获「'+stickers[badge]+'」':'闯过 3 关，解锁新贴纸'}</small></span>
+   <span><strong>${today?'今天打卡成功！':'今日贴纸宝箱'}</strong><small>${today?'收获「'+stickers[badge]+'」':'完成今日任务，收集贴纸'}</small></span>
   </button>
   ${goalBanner(state)}
   ${btn('nav','查看成长档案'+icon('chevron-right',17),'textBtn archiveLink','archive')}
  </section>`;
 }
 function readingCard(){
- const books=state.books||[];
- let id;try{id=localStorage.getItem('lili.lastBook')}catch{}
- const book=books.find(b=>b.id===id)||books[0];
+ const book=selectedBook(state);
  if(!book)return `<button class="storyCard emptyBook" ${action('reader')}>${art('book','storyBuddy')}
    <span class="storyName"><strong>绘本跟读</strong><small>拍下书页，录下自己的故事</small></span>
    <span class="readLink">${icon('plus',19)}新建绘本</span></button>`;
@@ -179,7 +258,7 @@ async function loadCover(img){
  }catch{/* Keep the illustrated book spine if the local picture is unavailable. */}
 }
 function books(){
- return `<div class="heading"><h1>我的课程</h1>${btn('create',icon('plus')+'添加课程','primary')}</div>
+ return `${library(state)}<div class="heading"><h2>单词闯关</h2>${btn('create',icon('plus')+'添加课程','primary')}</div>
  <div class="bookgrid">${courses().map((l,i)=>{
   const r=currentRun(l);
   return `<section class="book"><div class="row spread"><span class="label">${l.builtIn?'内置课程':l.source==='photo'?'照片生成':l.source==='retry'?'来自成长档案':'自选单词'}</span>
@@ -205,8 +284,10 @@ function editorView(){
  </div>`;
  const more=e.others.length?`<details class="more"><summary>还有 ${e.others.length} 个候选词，点开补选</summary><div class="chips">${e.others.map(x=>btn('add',x+icon('plus',15),'wordchip',x)).join('')}</div></details>`:'';
  showModal('拍照建课',`
- ${!has?`<div class="intro">${art('book')}<div><h3>拍下这周学的单词</h3><p>可以多选，优先找词表和拼读页。<br>照片在本机识别，不保存原图。</p></div></div>
- ${camera}${btn('reader',icon('book-open-text',20)+'拍绘本，学关键词和逐句跟读'+icon('chevron-right',16),'samplebtn')}${btn('sample',icon('file-text',18)+'用示例课本试试识别'+icon('chevron-right',16),'samplebtn')}`:
+ ${!has?`<button class="storyEntry" data-do="reader">${art('book')}<span><strong>拍绘本，生成七天计划</strong><small>保留原图，逐句听读、录音</small></span>${icon('chevron-right',21)}</button>
+ ${btn('camp',icon('tent-tree',18)+'试读示例绘本 A Day at Camp'+icon('chevron-right',16),'samplebtn')}
+ <div class="wordEntry"><h3>拍单词表，生成闯关练习</h3><p>可以多选，识别后不保存词表照片。</p></div>
+ ${camera}${btn('sample',icon('file-text',18)+'用示例课本试试识别'+icon('chevron-right',16),'samplebtn')}`:
  `<div class="scanRow">${e.pic?`<button class="thumb" ${action('zoom')} aria-label="放大或收起照片"><img src="${e.pic}" alt="课本照片预览">${e.busy?'':'<small>点图放大</small>'}</button>`:art('book')}
  <div><strong>${esc(e.status||'用这些单词生成练习')}</strong>
  ${e.busy?'<progress max="100" id="scanbar" value="8"></progress>':btn('create','重新选择照片','textBtn')}</div></div>`}
@@ -274,7 +355,7 @@ async function makeLesson(){
  if(!words.length)return notify('请先拍一张课本，或输入单词。');
  const added=plan(editor).map(l=>({...l,id:uid()}));
  if(await commit({lessons:[...added,...state.lessons],current:added[0].id})){
-  navigate();notify(added.length>1?'已生成 '+added.length+' 节课，点「换一课」查看。':'新课已就绪，点「开始闯关」就能玩。');
+  setMode(true);navigate();notify(added.length>1?'已生成 '+added.length+' 节课，点「换一课」查看。':'新课已就绪，点「开始闯关」就能玩。');
  }
 }
 
@@ -326,9 +407,16 @@ function gameView(){
   ${i<2?`<div class="feedback" role="status">${mark?`<b>${icon('circle-check',21)}${i?'拼对啦！':'找对啦！'}</b>${btn('next',(n===len-1?'收下星星':'下一个')+icon('arrow-right'),'primary')}`:g.feedback?`<span>${esc(g.feedback)}</span>${i===1&&!g.hint?btn('hint','提示','textBtn'):''}`:i===1?btn('hint',icon('lightbulb',19)+'给我提示','textBtn'):''}</div>`:''}`);
  if(mark)celebrate();
 }
+function wordCoach(auto=false){
+ const g=game;
+ coach({text:g.w,file:g.draft,guide:state.guide,auto,onChange:gameView,onUse:async file=>{
+  if(game!==g)return;
+  g.draft=file;await advance('keep');
+ }});
+}
 function speaking(g){
  const w=g.w;
- const controls=`<div class="listenRow">${btn('hear',icon('volume-2',22)+'听示范','sayWord',w)}${blendable(w)||hasLongA(w)?btn('split',icon('audio-lines',19)+(blendable(w)?'听拼读':'听重点音'),'outline'):''}</div>`;
+ const controls=`<div class="listenRow">${btn('wordCoach',icon('audio-lines',18)+(coachOn()?'陪读已开':'AI 陪读'),'coachTag')}${btn('hear',icon('volume-2',22)+'听示范','sayWord',w)}${blendable(w)||hasLongA(w)?btn('split',icon('audio-lines',19)+(blendable(w)?'听拼读':'听重点音'),'outline'):''}</div>`;
  const recordBtn=btn('record',icon('mic',29)+'点我录音','recBtn');
  let buttons;
  if(g.draft)buttons=`<div class="recOptions">${btn('mine',icon('play',17,true)+'听我的','soft')}${btn('record',icon('rotate-ccw',18)+'重录','outline')}${btn('keep','保存并继续'+icon('arrow-right',19),'primary')}</div>`;
@@ -348,7 +436,7 @@ function beginMic(){
     $('.recHelp').textContent='正在录音，大声读出来吧！';
    }
    $('#timer').textContent=Math.floor(seconds)+'s';
- },draft=>{if(game===g){g.error='';g.draft=draft;gameView();play([cue('replay')])}},
+ },draft=>{if(game===g){g.error='';g.draft=draft;gameView();if(coachOn()&&!document.hidden)wordCoach(true);else play([cue('replay')])}},
  err=>{if(game===g){g.error=err;gameView();if(err.includes('小'))play([cue('quiet')])}});
 }
 function attempt(k){
@@ -385,7 +473,7 @@ async function advance(mode){
  if(draft){
   const id=uid(),{blob,duration,ext}=draft;
   adds.push([id,blob]);
-  recordings.unshift({id,run:r.id,day:r.day,time:Date.now(),word:g.w,duration,ext});
+  recordings.unshift({id,run:r.id,day:r.day,time:Date.now(),word:g.w,duration,ext,coaching:draft.coaching});
  }
  const runs=[r,...state.runs.filter(x=>x.id!==r.id)];
  const starIds=r.counts[i]===r.words.length?[...new Set([...state.starIds,'level:'+r.id+':'+i])]:state.starIds;
@@ -413,6 +501,8 @@ function archive(){
  const sorted=records.slice().sort((a,b)=>b.time-a.time);
  return `<div class="heading"><h1>成长档案</h1><div class="actions">${btn('import',icon('upload',18)+'导入备份','outline')}${btn('export',icon('download',18)+'导出备份','primary')}</div>
  <input type="file" hidden id="restore" accept=".zip,application/zip"></div>
+ ${vaultBanner(state)}
+ ${stories.length?`<div class="bookReports"><strong>${icon('list-checks',20)} 家长报告</strong>${stories.map(b=>btn('report',esc(b.title)+icon('chevron-right',16),'outline',b.id)).join('')}</div>`:''}
  <section class="collection"><div class="sectionTitle"><h2>${icon('award',24)}我的森林贴纸</h2><small>累计打卡 <b>${all.length}</b> 天 · <b>${takes.length+voices}</b> 段录音</small></div>
  <div class="stickers">${stickers.map((name,k)=>{
    const num=Math.floor((all.length+8-k)/9);
@@ -452,6 +542,44 @@ async function handle(a,v,b){
  if(writing)return;
  if(!['stopMic','cancelMic','leave','exit','close'].includes(a)&&recording())return;
  switch(a){
+  case 'mode':setMode(v==='words');navigate();break;
+  case 'camp':goTo('./reader.html?camp');break;
+  case 'trip':goStation(selectedBook(state),+v);break;
+  case 'report':stop();report(state.books.find(x=>x.id===v));break;
+  case 'revisit':goStation(state.books.find(x=>x.id===v),7);break;
+  case 'compareStory':{
+   const [id,index]=v.split(':');
+   goTo('./reader.html?id='+encodeURIComponent(id)+'&compare='+Number(index));break;
+  }
+  case 'hearBook':goTo('./reader.html?id='+encodeURIComponent(v)+'&listen');break;
+  case 'routeVoice':{
+   const book=selectedBook(state),path=pathFor(state,book),k=nextStep(path);
+   const task=stationData(book,path,k<0?6:k);
+   if(b.classList.contains('sounding'))stop();
+   else play([guide(task.guide),250,...(task.k===4?[]:task.words.flatMap(w=>[pronounce(w),250]))],b);
+   break;
+  }
+  case 'wordCoach':wordCoach();break;
+  case 'cloud':stop();vaultPanel(()=>state,next=>{state=next;draw()});break;
+  case 'coach':coach({guide:state.guide,onChange:draw});break;
+  case 'feature':{
+   stop();chooseStory(v);draw();
+   const selected=$('.storyRow button[aria-pressed=true]');
+   selected?.focus({preventScroll:true});
+   break;
+  }
+  case 'snippet':await snippet(v,b);break;
+  case 'story':stop();goTo('./reader.html?story='+v);break;
+  case 'fun':challenge(v,async()=>{
+   const key='fun:'+v+':'+dateKey();
+   if(state.starIds.includes(key))return false;
+   if(!await commit({starIds:[...state.starIds,key]}))throw Error('没有保存成功，请再点一次完成挑战。');
+   draw();celebrate();return true;
+  });break;
+  case 'studio':studio(state.guide,async on=>{
+   if(on!==state.guide&&!await commit({guide:on}))throw Error('保存失败，请再试一次。');
+   draw();
+  });break;
   case 'nav':if(v==='reader')goTo('./reader.html');else navigate(v);break;
   case 'reader':goTo('./reader.html?add');break;
   case 'close':close();break;
@@ -464,7 +592,7 @@ async function handle(a,v,b){
     }break;
   case 'hear':play([pronounce(v)],b);break;
   case 'preview':if(b.classList.contains('sounding'))stop();else play(lesson().words.flatMap(w=>[pronounce(w),250]),b);break;
-  case 'choose':if(await commit({current:v}))navigate();break;
+  case 'choose':if(await commit({current:v})){setMode(true);navigate()}break;
   case 'deleteCourse':confirmBox('删除这节课？','课程将从列表移除，已经保存的打卡和录音仍可回看。','removeCourse',v,'删除课程',true);break;
   case 'removeCourse':
     if(await commit({lessons:state.lessons.filter(l=>l.id!==v),current:state.current===v?defaults[0].id:state.current})){close();draw()}
@@ -593,6 +721,8 @@ async function boot(){
    else if($('.result .coin'))$('.result .coin').outerHTML=familyBadge(state);
   });
   draw();
+  startAuto();
+  if(pageArgs.has('coach')&&!$('dialog.rewards[open]'))coach({guide:state.guide,onChange:draw});
  }
  catch(e){console.error(e);app.innerHTML='<p class="empty">无法打开本机档案。请使用普通浏览窗口并允许网站保存数据，然后刷新。</p>'}
  if('serviceWorker'in navigator&&location.protocol!=='file:'&&!location.search.includes('test')){

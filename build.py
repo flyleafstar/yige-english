@@ -2,7 +2,13 @@
 from pathlib import Path
 import hashlib,json
 root=Path(__file__).resolve().parent/'web'
-files=sorted(f for f in root.rglob('*') if f.is_file() and 'local' not in f.relative_to(root).parts and f.name!='sw.js' and not f.name.startswith('.') and f.suffix not in ['.md','.txt','.json'])
+# A partially copied voice pack must not pass the release build.
+speech=json.loads((root/'speech-files.js').read_text().split('=',1)[1].strip().rstrip(';'))
+for name,(size,digest) in speech.items():
+    file=root/'speech'/name
+    if file.stat().st_size!=size or hashlib.sha256(file.read_bytes()).hexdigest()!=digest:
+        raise ValueError(f'Invalid speech asset: {name}')
+files=sorted(f for f in root.rglob('*') if f.is_file() and 'local' not in f.relative_to(root).parts and ('speech' not in f.relative_to(root).parts or f.name=='ort.js') and f.name!='sw.js' and not f.name.startswith('.') and f.suffix not in ['.md','.txt','.json'])
 manifest=[p.relative_to(root).as_posix() for p in files]
 h=hashlib.sha256()
 for p in files:

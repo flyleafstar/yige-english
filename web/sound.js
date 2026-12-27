@@ -1,5 +1,8 @@
+import {campText} from './camp.js';
+import {prefs,selectVoice,scripts,stretch} from './voices.js';
+import {spoken,storyPath} from './story-data.js';
 import {moreAudio} from './moreAudio.js';
-import {models,units,isTarget,hasLongA,blendable} from './lessons.js';
+import {defaults,models,units,isTarget,hasLongA,blendable} from './lessons.js';
 let ctx, source, token=0, currentWord, busy=false;
 const decoded=new Map();
 let warn=()=>{};
@@ -12,7 +15,7 @@ export function unlock(){
 export function stop(){
  token++;
  if(source){try{source.stop()}catch{}source=null}
- if(currentWord){speechSynthesis.cancel();currentWord=null}
+ currentWord?.cancel();
  document.querySelectorAll('.sounding').forEach(b=>b.classList.remove('sounding'));
 }
 async function local(path){
@@ -22,47 +25,137 @@ async function local(path){
  }
  try{return await decoded.get(path)}catch(e){decoded.delete(path);throw e}
 }
-function speech(word){
+function speech(text,lang,voice,pace=1){
  const synth=window.speechSynthesis;
- const voices=synth?.getVoices().filter(v=>v.localService&&/^en[-_]/i.test(v.lang))||[];
- const voice=voices.find(v=>v.name==='Samantha')||voices.find(v=>v.lang==='en-US')||voices[0];
- if(!voice){warn('设备没有可用的本地英语语音，请在系统设置中添加英语朗读声音。');return false}
+ if(!synth||!voice||!window.SpeechSynthesisUtterance)return false;
  return new Promise(done=>{
-  const u=new SpeechSynthesisUtterance(word);currentWord=u;u.voice=voice;u.lang=voice.lang;u.rate=.79;
-  u.onend=()=>{if(currentWord===u)currentWord=null;done(true)};
-  u.onerror=()=>{if(currentWord===u){currentWord=null;warn('英语示范播放失败，请检查本机英语朗读声音。')}done(false)};
-  synth.speak(u);setTimeout(()=>{if(currentWord===u){synth.cancel();currentWord=null;done(false)}},Math.max(5000,word.length*190+3000));
+  const u=new SpeechSynthesisUtterance(text);
+  let timer;
+  const finish=ok=>{
+   if(currentWord?.utterance!==u)return;
+   clearTimeout(timer);currentWord=null;done(ok);
+  };
+  currentWord={utterance:u,cancel:()=>{finish(false);synth.cancel()}};
+  u.voice=voice;u.lang=voice.lang;u.rate=(lang==='zh' ? .94 : .91)*pace;
+  u.onend=()=>finish(true);u.onerror=()=>finish(false);
+  timer=setTimeout(()=>{if(currentWord?.utterance===u)currentWord.cancel()},Math.max(6800,text.length*290+3800));
+  try{synth.speak(u)}catch{finish(false)}
  });
 }
 export const delay=t=>new Promise(resolve=>setTimeout(resolve,t));
-export const guide=name=>'guide/'+name+'.mp3';
+export const guide=name=>({text:scripts[name],file:'guide/'+name+'.mp3',lang:'zh'});
 export const letter=c=>'openlettersounds/'+c+'.wav';
-export const pronounce=w=>models.includes(w)||moreAudio.has(w)?'words/'+w+'.mp3':'speak:'+w;
+const starter=new Set(defaults.flatMap(c=>c.words));
+export const pronounce=w=>({text:w,file:starter.has(w)?'voices/american/'+w+'.mp3':spoken.has(w)?'stories/words/'+w+'.mp3':models.includes(w)||moreAudio.has(w)?'words/'+w+'.mp3':null,lang:'en',word:true});
+export const example=(text,file,narrator=false)=>({text,file,lang:'en',narrator});
+export const storyVoice=(code,p,j=0,lang='en')=>({file:storyPath(code,p,j,lang),lang,narrator:true});
+// Additional family narration stays outside the public bundle and the offline manifest.
+let extra=[],loading;
+export function openLocalVoices(){
+ if(!loading)loading=loadFamilyVoices();
+ return loading;
+}
+async function loadFamilyVoices(){
+ if(!['127.0.0.1','localhost'].includes(location.hostname))return;
+ try{
+  const res=await fetch('local/voice/narrators.json',{cache:'no-store'});
+  if(res.ok){
+   const data=await res.json();
+   if(Array.isArray(data))extra=data;
+  }
+ }catch{}
+}
+const demo=campText.flat();
+export const hasTakes=text=>demo.includes(text)||extra.includes(text);
+async function alternative(text,choice){
+ const v=choice==='british'?'british':'american';
+ const n=demo.indexOf(text);
+ if(n>=0)return local('voices/'+v+'/'+n+'.mp3');
+ const j=extra.indexOf(text);
+ if(j>=0)return local('../local/voice/'+v+'/'+j+'.mp3');
+}
+async function speakSample(item,id){
+ const {lang,text,file,narrator,word}=item;
+ const opt=item.settings||prefs,choice=opt[lang],voice=selectVoice(lang,!file&&choice==='pack'?'auto':choice);
+ const pace=lang==='en'?opt.pace:1;
+ if(!narrator&&lang==='zh'&&text&&['auto','light','kind'].includes(choice)){
+  try{
+   const data=await local(file.replace('guide/','voices/'+(choice==='light'?'light':'kind')+'/'));
+   return playBuffer(data,id,1,true);
+  }catch{if(id!==token)return false}
+ }
+ const usePack=['american','british','auto'].includes(choice);
+ if(!narrator&&!word&&lang==='en'&&usePack&&hasTakes(text)){
+  try{
+   const data=await alternative(text,choice);
+   if(data)return playBuffer(data,id,pace,true);
+  }catch{if(id!==token)return false}
+ }
+ if(text&&!narrator&&((!usePack&&choice!=='pack')||lang==='zh'||!file)){
+  if(voice&&await speech(text,lang,voice,pace))return true;
+  if(id!==token)return false;
+ }
+ if(!file){
+  warn('找不到本地英语声音，请在设备设置里添加英语朗读声音，或先听内置绘本。');return false;
+ }
+ const data=file instanceof Blob?await ctx.decodeAudioData(await file.arrayBuffer()):await local(file);
+ if(id!==token)return false;
+ const isModel=!word&&!narrator&&lang==='en';
+ const speed=isModel&&choice!=='pack'?pace*.91:pace;
+ return playBuffer(data,id,speed,true);
+}
+function level(data){
+ const x=data.getChannelData(0);
+ let power=0,count=0,peak=0;
+ for(let j=0;j<x.length;j++){
+  const v=Math.abs(x[j]);if(v>peak)peak=v;
+  if(v>.012){power+=v*v;count++}
+ }
+ return count?Math.min(.925/peak,1.55,.14/Math.sqrt(power/count)):1;
+}
+async function playBuffer(data,id,rate=1,balance=false){
+ if(id!==token)return false;
+ if(ctx.state!=='running')await ctx.resume();
+ if(id!==token)return false;
+ await new Promise(resolve=>{
+  const node=ctx.createBufferSource();
+  node.buffer=stretch(ctx,data,rate);
+  if(balance){
+   const gain=ctx.createGain();gain.gain.value=level(data);
+   node.connect(gain);gain.connect(ctx.destination);
+  }else node.connect(ctx.destination);
+  source=node;
+  node.onended=()=>{if(source===node)source=null;resolve()};node.start();
+ });
+ return id===token;
+}
 export async function play(list,control){
- if(busy)return;
+ if(busy)return false;
  stop();unlock();
  const id=token;
  control?.classList.add('sounding');
- for(const item of list){
-   if(id!==token)break;
+ try{
+  for(const item of list){
+   if(id!==token)return false;
    if(!item)continue;
    if(typeof item==='number'){await delay(item);continue}
    if(typeof item==='function'){item();continue}
-   if(typeof item==='string'&&item.startsWith('speak:')){if(!await speech(item.slice(6))){if(id===token)control?.classList.remove('sounding');return false}continue}
-   try{
-    const data=item instanceof Blob ? await ctx.decodeAudioData(await item.arrayBuffer()) : await local(item);
-    if(id!==token)break;
-    if(ctx.state!=='running')await ctx.resume();
-    if(id!==token)break;
-    await new Promise((resolve,reject)=>{
-      const node=ctx.createBufferSource();
-      node.buffer=data;node.connect(ctx.destination);source=node;
-      node.onended=()=>{if(source===node)source=null;resolve()};node.start();
-    });
-   }catch{if(id===token)warn('没有播放成功，点喇叭再试一次。');return false}
- }
- if(id===token)control?.classList.remove('sounding');return id===token;
+   if(item.lang){
+    if(!await speakSample(item,id))return false;
+   }else if(typeof item==='string'&&item.startsWith('speak:')){
+    if(!await speakSample(example(item.slice(6)),id))return false;
+   }else{
+    const data=item instanceof Blob?await ctx.decodeAudioData(await item.arrayBuffer()):await local(item);
+    if(!await playBuffer(data,id))return false;
+   }
+  }
+  return id===token;
+ }catch{
+  if(id===token)warn('没有播放成功，点喇叭再试一次。');
+  return false;
+ }finally{if(id===token)control?.classList.remove('sounding')}
 }
+
 export const unitSound=(w,b)=>isTarget(w,b)?'ey.mp3':blendable(w)?letter(b):null;
 export function blend(word,mark=()=>{}){
  if(!blendable(word)&&!hasLongA(word))return [pronounce(word)];
